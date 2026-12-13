@@ -1,0 +1,8 @@
+# Label data is Avalanche Canada's and stays out of git, as do built rasters.
+data/
+out/
+*.tif
+*.kmz
+__pycache__/
+.venv/
+.pytest_cache/
