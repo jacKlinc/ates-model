@@ -25,6 +25,8 @@ ALBERS = "EPSG:3005"
 
 DEM = ("/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/"
        "Copernicus_DSM_COG_10_{0}_DEM/Copernicus_DSM_COG_10_{0}_DEM.tif")
+MRDEM = "/vsicurl/https://canelevation-dem.s3.ca-central-1.amazonaws.com/mrdem-30/mrdem-30-{0}.vrt"
+MRDEM_CREDIT = ("MRDEM 30 m DTM and DSM, Natural Resources Canada, Open Government Licence - Canada")
 DEM_CREDIT = ("Copernicus GLO-30 DEM (c) DLR e.V. 2010-2014 and (c) Airbus Defence and "
               "Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA")
 
@@ -103,6 +105,28 @@ def fetch_dem(grid: Grid, out: Path) -> np.ndarray:
                         "-dstnodata", "-32768", "-ot", "Float32", "-co", "COMPRESS=DEFLATE",
                         *src, str(tmp)],
                        check=True, env={**os.environ, "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR"})
+        tmp.rename(out)
+    with rasterio.open(out) as ds:
+        z = ds.read(1).astype(np.float32)
+    if z.shape != grid.shape:
+        raise ValueError(f"{out}: shape {z.shape}, want {grid.shape}")
+    z[z <= -32767] = np.nan
+    return z
+
+
+def fetch_mrdem(grid: Grid, kind: str, out: Path) -> np.ndarray:
+    """MRDEM 'dtm' (bare ground) or 'dsm' (surface, with trees) on grid, cached at out."""
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_suffix(".part.tif")
+        x1, y1 = grid.x0 + grid.ncols * grid.res, grid.y0 - grid.nrows * grid.res
+        subprocess.run(["gdalwarp", "-q", "-overwrite", "-t_srs", grid.crs,
+                        "-te", repr(grid.x0), repr(y1), repr(x1), repr(grid.y0),
+                        "-tr", repr(grid.res), repr(grid.res), "-r", "bilinear",
+                        "-srcnodata", "-32767", "-dstnodata", "-32768", "-ot", "Float32",
+                        "-co", "COMPRESS=DEFLATE", MRDEM.format(kind), str(tmp)],
+                       check=True, env={**os.environ, "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
+                                        "GDAL_HTTP_MAX_RETRY": "5", "GDAL_HTTP_RETRY_DELAY": "2"})
         tmp.rename(out)
     with rasterio.open(out) as ds:
         z = ds.read(1).astype(np.float32)

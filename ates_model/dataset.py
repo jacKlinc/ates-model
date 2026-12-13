@@ -16,9 +16,8 @@ from pathlib import Path
 import numpy as np
 from pyproj import Transformer
 
-from .drainage import basins
-from .features import FEATURES
-from .grid import ALBERS, DEM_CREDIT, fetch_dem, grid_for, burn_labels
+from . import drainage, features
+from .grid import ALBERS, MRDEM_CREDIT, fetch_mrdem, grid_for, burn_labels
 from .labels import REGIONS, Area, load_areas
 
 REGION_CODES = {"sea-to-sky": 0, "rockies": 1, "east-columbias": 2, "elsewhere": 3}
@@ -27,12 +26,22 @@ BLOCK_AREA_M2 = 2e6
 BLOCK_STRIDE = 100_000
 
 
-def build_area(area: Area, work: Path, stride: int) -> dict:
+def area_layers(area: Area, work: Path):
+    """grid, labels, features and blocks for one area."""
     grid = grid_for(area)
-    z = fetch_dem(grid, work / "dem" / f"{area.id}.tif")
+    dtm = fetch_mrdem(grid, "dtm", work / "dtm" / f"{area.id}.tif")
+    dsm = fetch_mrdem(grid, "dsm", work / "dsm" / f"{area.id}.tif")
     y = burn_labels(area, grid)
-    feats = {name: fn(z, grid.res) for name, fn in FEATURES.items()}
-    blocks = basins(z, grid.res, BLOCK_AREA_M2)
+    z = np.where(np.isfinite(dtm), dtm, np.nanmin(dtm))
+    fl = drainage.flow(z)
+    feats = features.compute(dtm, dsm, grid.res, flow=fl)
+    blocks = drainage.basins(z, grid.res, BLOCK_AREA_M2, flow_=fl)
+    blocks[~np.isfinite(dtm)] = -1
+    return grid, y, feats, blocks, dtm
+
+
+def build_area(area: Area, work: Path, stride: int) -> dict:
+    grid, y, feats, blocks, z = area_layers(area, work)
     ok = (y > 0) & ~np.isnan(z) & (blocks >= 0)
     for f in feats.values():
         ok &= np.isfinite(f)
@@ -86,5 +95,5 @@ def build(data: Path, work: Path, out: Path, stride: int = 2, workers: int = 6) 
     names = {a.id: {"name": a.name, "region": a.region} for a in areas}
     out.with_suffix(".json").write_text(json.dumps(
         {"areas": names, "failed": failed, "stride": stride, "block_area_m2": BLOCK_AREA_M2,
-         "features": list(FEATURES), "dem": DEM_CREDIT}, indent=1))
+         "features": features.names(), "dem": MRDEM_CREDIT}, indent=1))
     print(f"{table['y'].size} pixels from {len(parts)} areas; {len(failed)} failed", file=sys.stderr)

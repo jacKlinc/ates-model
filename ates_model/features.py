@@ -1,14 +1,136 @@
-"""Per-pixel features from the elevation grid."""
+"""Per-pixel features from MRDEM bare-ground (DTM) and surface (DSM) elevation.
+
+Groups:
+- local terrain: slope, aspect, curvature, and slope smoothed or maxed over
+  several window sizes;
+- terrain position: elevation minus the mean around it, at several radii,
+  and local relief;
+- forest: canopy height (DSM - DTM) and canopy cover over windows;
+- release areas: open slopes of 30-50 degrees (a cheap stand-in for
+  AutoATES's PRA), and how much of the neighbourhood they cover;
+- overhead exposure, by routing down the D8 drainage tree: how much release
+  area drains through a pixel, the steepest alpha angle (elevation drop over
+  path length) from any release area above it, and the path length to it.
+  Alpha is what AutoATES's runout thresholds (18/24/33 degrees) use.
+"""
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import distance_transform_edt, maximum_filter, uniform_filter
+
+from . import drainage
+
+RELEASE_MIN, RELEASE_MAX = 30.0, 50.0
+OPEN_CANOPY_M = 5.0
+# Widest window any feature looks across is 1500 m, so 750 m either side.
+# The CV buffer must be at least this.
+MAX_REACH_M = 750.0
 
 
-def slope_deg(z: np.ndarray, res: float) -> np.ndarray:
-    """Slope in degrees by central differences (Horn's method is for later)."""
-    gy, gx = np.gradient(z, res)
-    return np.degrees(np.arctan(np.hypot(gx, gy))).astype(np.float32)
+def _fill(z):
+    bad = ~np.isfinite(z)
+    if not bad.any():
+        return z
+    idx = distance_transform_edt(bad, return_distances=False, return_indices=True)
+    return z[tuple(idx)]
 
 
-# Feature name -> function(z, res). Step 2 adds the rest.
-FEATURES = {"slope": slope_deg}
+def slope_aspect(z, res):
+    gy, gx = np.gradient(z, res)  # gy: change per row (southward)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    # Downslope direction, clockwise from north.
+    aspect = np.degrees(np.arctan2(gx, -gy)) % 360  # uphill direction
+    aspect = (aspect + 180) % 360
+    return slope.astype(np.float32), aspect.astype(np.float32)
+
+
+def _win(res, metres):
+    return max(3, int(round(metres / res)) | 1)
+
+
+def overhead(z, res, release, recv, order):
+    """D8 routing of release areas downhill.
+
+    Returns (release cells draining through each cell, max alpha in degrees
+    from a release cell above, path length in metres to that release cell).
+    Each cell keeps the one upstream release candidate (top elevation, path
+    length) that gives it the steepest alpha, which is greedy but close.
+    """
+    n = recv.size
+    zf = z.ravel()
+    rel = release.ravel()
+    ncols = z.shape[1]
+    up_rel = rel.astype(np.float64).copy()
+    top = np.where(rel, zf, -np.inf)
+    length = np.zeros(n)
+    best = np.full(n, -1.0)  # tan(alpha) at the cell, -1 for none
+    for c in order[::-1]:  # sources first
+        r = recv[c]
+        if r < 0:
+            continue
+        up_rel[r] += up_rel[c]
+        if top[c] == -np.inf:
+            continue
+        dr, dc = divmod(int(r), ncols)
+        sr, sc = divmod(int(c), ncols)
+        step = res * (1.4142135 if (dr != sr and dc != sc) else 1.0)
+        L = length[c] + step
+        t = (top[c] - zf[r]) / L
+        if t > best[r]:
+            best[r] = t
+            if not rel[r] or top[r] < top[c]:
+                top[r], length[r] = top[c], L
+    alpha = np.where(best > 0, np.degrees(np.arctan(np.maximum(best, 0))), 0.0)
+    return (up_rel.reshape(z.shape), alpha.reshape(z.shape).astype(np.float32),
+            np.where(best > 0, length, 0).reshape(z.shape).astype(np.float32))
+
+
+def compute(dtm, dsm, res, flow=None):
+    """dict of feature name -> float32 array on the grid. NaN where dtm is."""
+    bad = ~np.isfinite(dtm)
+    z = _fill(dtm)
+    canopy = np.clip(_fill(dsm) - z, 0, 60) if dsm is not None else np.zeros_like(z)
+    slope, aspect = slope_aspect(z, res)
+    f = {"slope": slope,
+         "aspect_n": np.cos(np.radians(aspect)).astype(np.float32),
+         "aspect_e": np.sin(np.radians(aspect)).astype(np.float32)}
+    zs = uniform_filter(z, 3)
+    f["curvature"] = (z - zs).astype(np.float32)
+    for m in (90, 210, 450):
+        w = _win(res, m)
+        f[f"slope_mean_{m}"] = uniform_filter(slope, w).astype(np.float32)
+        f[f"slope_max_{m}"] = maximum_filter(slope, w).astype(np.float32)
+    for m in (150, 450, 1500):
+        w = _win(res, m)
+        f[f"tpi_{m}"] = (z - uniform_filter(z, w)).astype(np.float32)
+    w = _win(res, 1500)
+    f["relief_1500"] = (maximum_filter(z, w) - z).astype(np.float32)
+    f["canopy_h"] = canopy.astype(np.float32)
+    trees = (canopy >= OPEN_CANOPY_M).astype(np.float32)
+    for m in (90, 210):
+        f[f"cover_{m}"] = uniform_filter(trees, _win(res, m)).astype(np.float32)
+    release = (slope >= RELEASE_MIN) & (slope <= RELEASE_MAX) & (uniform_filter(trees, 3) < 0.5)
+    f["release"] = release.astype(np.float32)
+    for m in (210, 450, 900):
+        w = _win(res, m)
+        f[f"release_frac_{m}"] = uniform_filter(release.astype(np.float32), w).astype(np.float32)
+        f[f"steep35_frac_{m}"] = uniform_filter((slope >= 35).astype(np.float32), w).astype(np.float32)
+    f["dist_release"] = (distance_transform_edt(~release) * res).astype(np.float32) if release.any() \
+        else np.full(z.shape, 1e4, np.float32)
+    recv, order = flow if flow is not None else drainage.flow(z)
+    up, alpha, plen = overhead(z, res, release, recv, order)
+    f["release_above"] = np.log1p(up).astype(np.float32)
+    f["alpha"] = alpha
+    f["alpha_max_150"] = maximum_filter(alpha, _win(res, 150))
+    f["alpha_max_450"] = maximum_filter(alpha, _win(res, 450))
+    f["path_len"] = plen
+    acc = drainage.accumulation(recv, order).reshape(z.shape)
+    f["flow_acc"] = np.log1p(acc).astype(np.float32)
+    for k in f:
+        f[k][bad] = np.nan
+    return f
+
+
+def names() -> list[str]:
+    z = np.add.outer(np.arange(8.0), np.arange(8.0)) * 10
+    return list(compute(z.astype(np.float32), z.astype(np.float32), 30.0))
