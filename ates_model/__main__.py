@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import pickle
+import time
 import sys
 from pathlib import Path
 
@@ -15,6 +17,7 @@ from .folds import area_folds, buffered_train, knndm
 from .models import MODELS
 
 REGIONS = {v: k for k, v in dataset.REGION_CODES.items()}
+FOLD_NAMES = {"knndm": "kNNDM blocks", "areas": "whole areas"}
 
 
 def load(path: Path):
@@ -23,11 +26,15 @@ def load(path: Path):
     return d, X
 
 
-def out_of_fold(model_cls, X, y, xy, folds):
+def out_of_fold(model_cls, X, y, xy, folds, keep_models=None):
     pred = np.zeros_like(y)
-    for _, train, test in folds.splits(xy):
+    for f, train, test in folds.splits(xy):
+        t = time.time()
         m = model_cls().fit({k: v[train] for k, v in X.items()}, y[train])
         pred[test] = m.predict({k: v[test] for k, v in X.items()})
+        if keep_models is not None:
+            keep_models.append(m)
+        print(f"    {model_cls.name}: fold {f} in {time.time() - t:.0f} s", file=sys.stderr)
     return pred
 
 
@@ -82,14 +89,22 @@ def fmt(s):
             f"{pc['complex']['recall']:.2f} | {s['n']:,}")
 
 
-def evaluate(path: Path, out: Path, k: int, buffer_m: float, models=None, autoates=()) -> None:
+def evaluate(path: Path, out: Path, k: int, buffer_m: float, models=None, autoates=(), fold_kinds=("knndm", "areas"), cross=True, smooth_data=None) -> None:
     d, X = load(path)
     y, xy, region, area, block = d["y"], d["xy"], d["region"], d["area"], d["block"]
     print(f"{y.size:,} pixels, {np.unique(area).size} areas, {np.unique(block).size} blocks", file=sys.stderr)
-    folds = {
-        "kNNDM blocks": knndm(xy, block, d["pred_xy"], k=k, buffer_m=buffer_m),
-        "whole areas": area_folds(area, xy, d["pred_xy"], k=k, buffer_m=buffer_m),
-    }
+    folds = {}
+    for name in fold_kinds:
+        cache = path.with_name(f"folds-{name}-{k}-{buffer_m:.0f}.pkl")
+        if cache.exists() and cache.stat().st_mtime > path.stat().st_mtime:
+            folds[FOLD_NAMES[name]] = pickle.loads(cache.read_bytes())
+        else:
+            t = time.time()
+            f = (knndm(xy, block, d["pred_xy"], k=k, buffer_m=buffer_m) if name == "knndm"
+                 else area_folds(area, xy, d["pred_xy"], k=k, buffer_m=buffer_m))
+            cache.write_bytes(pickle.dumps(f))
+            folds[FOLD_NAMES[name]] = f
+            print(f"  {name} folds in {time.time() - t:.0f} s", file=sys.stderr)
     results = {"folds": {}, "models": {}}
     for name, f in folds.items():
         results["folds"][name] = {
@@ -102,11 +117,17 @@ def evaluate(path: Path, out: Path, k: int, buffer_m: float, models=None, autoat
             continue
         r, keep = {}, None
         for name, f in folds.items():
-            p = out_of_fold(cls, X, y, xy, f)
+            fitted = []
+            p = out_of_fold(cls, X, y, xy, f, fitted)
             r[name] = by_region(y, p, region)
+            if smooth_data and hasattr(cls, "predict_proba") and name == "kNNDM blocks":
+                from .smooth import smoothed_oof
+                for w, ps in smoothed_oof(fitted, f.fold, area, xy, smooth_data, path.parent / "cache").items():
+                    r[f"{name}, smoothed {w * 30} m"] = by_region(y, ps, region)
             keep = p if keep is None else keep  # kNNDM predictions, for the AutoATES comparison
         r["_oof"] = keep
-        r["cross-region"] = cross_region(cls, X, y, xy, region, buffer_m)
+        if cross:
+            r["cross-region"] = cross_region(cls, X, y, xy, region, buffer_m)
         results["models"][cls.name] = r
         oof[cls.name] = r.pop("_oof")
     # AutoATES ran only on some areas: compare everything on those pixels.
@@ -153,6 +174,9 @@ def main(argv=None):
     e.add_argument("--out", type=Path, default=Path("out"))
     e.add_argument("-k", type=int, default=5)
     e.add_argument("--buffer", type=float, default=1000.0, help="metres; at least the widest feature window")
+    e.add_argument("--folds", nargs="*", default=["knndm", "areas"], choices=list(FOLD_NAMES))
+    e.add_argument("--no-cross", action="store_true", help="skip the cross-region test")
+    e.add_argument("--smooth", type=Path, help="ATES KMZ folder: also score probability-smoothed predictions")
     e.add_argument("--models", nargs="*", help=f"some of {list(MODELS)} (default all)")
     e.add_argument("--autoates", nargs="*", type=Path, default=[Path("data/autoates"), Path("data/autoates-noforest")])
     a = p.parse_args(argv)
@@ -161,7 +185,7 @@ def main(argv=None):
             p.error("--data or ATES_DATA is required")
         dataset.build(a.data, a.work, a.out, a.stride, a.workers)
     else:
-        evaluate(a.dataset, a.out, a.k, a.buffer, a.models, a.autoates)
+        evaluate(a.dataset, a.out, a.k, a.buffer, a.models, a.autoates, a.folds, not a.no_cross, a.smooth)
 
 
 if __name__ == "__main__":

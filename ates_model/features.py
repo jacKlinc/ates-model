@@ -96,7 +96,7 @@ def compute(dtm, dsm, res, flow=None):
          "aspect_e": np.sin(np.radians(aspect)).astype(np.float32)}
     zs = uniform_filter(z, 3)
     f["curvature"] = (z - zs).astype(np.float32)
-    for m in (90, 210, 450):
+    for m in (90, 210, 450, 900):
         w = _win(res, m)
         f[f"slope_mean_{m}"] = uniform_filter(slope, w).astype(np.float32)
         f[f"slope_max_{m}"] = maximum_filter(slope, w).astype(np.float32)
@@ -107,11 +107,18 @@ def compute(dtm, dsm, res, flow=None):
     f["relief_1500"] = (maximum_filter(z, w) - z).astype(np.float32)
     f["canopy_h"] = canopy.astype(np.float32)
     trees = (canopy >= OPEN_CANOPY_M).astype(np.float32)
-    for m in (90, 210):
+    for m in (90, 210, 450, 900):
         f[f"cover_{m}"] = uniform_filter(trees, _win(res, m)).astype(np.float32)
+    # Elevation above the local treeline: the 90th percentile elevation of
+    # forested pixels in this grid. Treeline is ~1600-1900 m on the coast and
+    # ~2000-2300 m in the Rockies, so this travels between regions better than
+    # raw elevation.
+    forested = f["cover_90"] > 0.5
+    tl = np.percentile(z[forested], 90) if forested.sum() > 100 else np.percentile(z, 50)
+    f["above_treeline"] = (z - tl).astype(np.float32)
     release = (slope >= RELEASE_MIN) & (slope <= RELEASE_MAX) & (uniform_filter(trees, 3) < 0.5)
     f["release"] = release.astype(np.float32)
-    for m in (210, 450, 900):
+    for m in (210, 450, 900, 1500):
         w = _win(res, m)
         f[f"release_frac_{m}"] = uniform_filter(release.astype(np.float32), w).astype(np.float32)
         f[f"steep35_frac_{m}"] = uniform_filter((slope >= 35).astype(np.float32), w).astype(np.float32)
@@ -123,6 +130,8 @@ def compute(dtm, dsm, res, flow=None):
     f["alpha"] = alpha
     f["alpha_max_150"] = maximum_filter(alpha, _win(res, 150))
     f["alpha_max_450"] = maximum_filter(alpha, _win(res, 450))
+    f["alpha_mean_450"] = uniform_filter(alpha, _win(res, 450)).astype(np.float32)
+    f["release_above_max_450"] = maximum_filter(f["release_above"], _win(res, 450))
     f["path_len"] = plen
     acc = drainage.accumulation(recv, order).reshape(z.shape)
     f["flow_acc"] = np.log1p(acc).astype(np.float32)

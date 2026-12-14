@@ -46,8 +46,9 @@ def flowpy(fp_dir, dem_path, release_path, out_dir, alpha=25, exp=8):
     dem, header = io.read_raster(str(dem_path))
     release, _ = io.read_raster(str(release_path))
     forest = np.zeros_like(dem)
-    release_list = fc.split_release(release, header, mp.cpu_count() * 4)
-    with mp.Pool(mp.cpu_count()) as pool:
+    procs = int(os.environ.get("AUTOATES_PROCS", mp.cpu_count()))
+    release_list = fc.split_release(release, header, procs * 4)
+    with mp.Pool(procs) as pool:
         results = pool.map(fc.calculation_effect,
                            [[dem, header, forest, rp, alpha, exp, 3e-4, 270] for rp in release_list])
     cell_counts = np.zeros_like(dem)
