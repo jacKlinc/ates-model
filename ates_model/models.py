@@ -73,11 +73,15 @@ class GBM:
         return self
 
     def predict_proba(self, X):
+        """(n, 3) probabilities of classes 1, 2, 3, also when training lacked one."""
         M = self._matrix(X)
-        return np.mean([m.predict_proba(M) for m in self.models], axis=0)
+        out = np.zeros((len(M), 3))
+        for m in self.models:
+            out[:, m.classes_.astype(int) - 1] += m.predict_proba(M)
+        return out / len(self.models)
 
     def predict(self, X):
-        return self.model.classes_[self.predict_proba(X).argmax(1)].astype(np.uint8)
+        return (self.predict_proba(X).argmax(1) + 1).astype(np.uint8)
 
 
 MODELS = {"slope-rule": SlopeRule, "slope-lookup": SlopeLookup, "gbm": GBM}

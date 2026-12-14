@@ -26,13 +26,12 @@ from pathlib import Path
 
 import numpy as np
 from pyproj import Transformer
-from scipy.ndimage import uniform_filter
 
-from . import drainage, features
 from .folds import buffered_train
-from .grid import MARGIN_M, RES, Grid, fetch_landcover, fetch_mrdem, utm_epsg
+from .grid import MARGIN_M, RES, Grid, utm_epsg
 from .models import GBM
-from .stack import WINDOWS, context, stage2_features
+from .predict import classes, load_model, probabilities
+from .stack import context, stage2_features
 
 CHUNK_M = 15_000
 MG = math.ceil(MARGIN_M / RES)  # margin in whole pixels, so chunk cores tile exactly
@@ -77,48 +76,14 @@ def chunks(s: float, w: float, n: float, e: float) -> list[Grid]:
             for cx in range(x0, x1, CHUNK_M) for cy in range(y0, y1, CHUNK_M)]
 
 
-def windowed(proba: np.ndarray, ok: np.ndarray) -> dict:
-    """The stack context features on a full 30 m raster: training windows are
-    w cells of 60 m, so 2w pixels here."""
-    cnt = {w: uniform_filter(ok.astype(np.float32), 2 * w, mode="constant") for w in WINDOWS}
-    out = {}
-    for c in range(3):
-        pc = np.where(ok, proba[..., c], 0).astype(np.float32)
-        for w in WINDOWS:
-            out[f"ctx_p{c + 1}_{w}"] = uniform_filter(pc, 2 * w, mode="constant") / np.maximum(cnt[w], 1e-6)
-    return out
-
-
 def predict_chunk(grid: Grid, model_path: Path, work: Path, out: Path) -> str:
+    """Classes for one chunk's core (most likely class; water and no data 0), as a GeoTIFF at out."""
     if out.exists():
         return "cached"
     import rasterio
-    m = pickle.loads(model_path.read_bytes())
-    for g in (m["stage1"], m["stage2"]):
-        for b in g.models:
-            b.set_params(n_jobs=int(os.environ.get("GBM_THREADS", 1)))
-    tag = f"{grid.epsg}_{int(grid.x0)}_{int(grid.y0)}"
-    dtm = fetch_mrdem(grid, "dtm", work / "dtm" / f"{tag}.tif")
-    ok = np.isfinite(dtm)
-    cls = np.zeros(grid.shape, np.uint8)
-    if ok.sum() > 0:
-        dsm = fetch_mrdem(grid, "dsm", work / "dsm" / f"{tag}.tif")
-        z = np.where(ok, dtm, np.nanmin(dtm))
-        lc = fetch_landcover(grid, work / "landcover" / f"{tag}.tif")
-        feats = features.compute(dtm, dsm, grid.res, flow=drainage.flow(z), landcover=lc)
-        idx = np.nonzero(ok.ravel())[0]
-        X = {k: v.ravel()[idx] for k, v in feats.items()}
-        p1 = np.full(grid.shape + (3,), np.nan, np.float32)
-        p1.reshape(-1, 3)[idx] = m["stage1"].predict_proba(X)
-        ctx = windowed(p1, ok)
-        rows = np.arange(len(idx))
-        X2 = stage2_features(X, p1.reshape(-1, 3)[idx], {k: v.ravel()[idx] for k, v in ctx.items()}, rows)
-        p2 = m["stage2"].predict_proba(X2)
-        flat = cls.ravel()
-        flat[idx] = p2.argmax(1) + 1
-        water = feats.get("lc_water")
-        if water is not None:
-            cls[water > 0.5] = 0
+    proba, water = probabilities(grid, load_model(model_path), work)
+    cls = classes(proba, grid.res)
+    cls[water > 0.5] = 0
     # Keep the core only: the margin is there for the windows.
     core = cls[MG:-MG, MG:-MG]
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -139,11 +104,16 @@ def predict(model_dir: Path, dest: Path, boxes: dict, work: Path, workers: int) 
         grids = chunks(*box)
         cdir = model_dir / "chunks" / name
         t = time.time()
-        with ProcessPoolExecutor(workers) as ex:
-            futs = {ex.submit(predict_chunk, g, model_path, work, cdir / f"{g.epsg}_{int(g.x0)}_{int(g.y0)}.tif"): g
-                    for g in grids}
-            for i, f in enumerate(as_completed(futs), 1):
-                print(f"  {name}: {i}/{len(grids)} chunks ({f.result()}), {time.time() - t:.0f} s", file=sys.stderr)
+        jobs = [(g, model_path, work, cdir / f"{g.epsg}_{int(g.x0)}_{int(g.y0)}.tif") for g in grids]
+        if workers <= 1:  # in this process: easier to debug and to test
+            done = (predict_chunk(*j) for j in jobs)
+        else:
+            ex = ProcessPoolExecutor(workers)
+            done = (f.result() for f in as_completed([ex.submit(predict_chunk, *j) for j in jobs]))
+        for i, msg in enumerate(done, 1):
+            print(f"  {name}: {i}/{len(grids)} chunks ({msg}), {time.time() - t:.0f} s", file=sys.stderr)
+        if workers > 1:
+            ex.shutdown()
         vrt, rgba = model_dir / f"{name}.vrt", model_dir / f"{name}-rgba.tif"
         colours = model_dir / "colours.txt"
         colours.write_text(COLOURS)

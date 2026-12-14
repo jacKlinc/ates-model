@@ -58,10 +58,16 @@ def fetch(dest: Path) -> dict[str, Path]:
     return out
 
 
+def to_class(v) -> np.ndarray:
+    """Expert classes 0-4 as 1-3: 0 (non-avalanche) is simple, 4 (extreme) complex."""
+    v = np.asarray(v)
+    return np.clip(np.where(v == 0, 1, v), 1, 3).astype(np.uint8)
+
+
 def load(path: Path):
     import rdata
     df = rdata.conversion.convert(rdata.parser.parse_file(path))["ATESdf"]
-    m = lambda v: np.clip(np.where(v == 0, 1, v), 1, 3).astype(np.uint8)
+    m = to_class
     return (df.x.to_numpy(), df.y.to_numpy(), m(df.ValidATES.to_numpy()),
             [m(df[f"ManualATES{i}"].to_numpy()) for i in (1, 2, 3)], m(df.AutoATES.to_numpy()))
 
