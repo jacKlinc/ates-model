@@ -16,14 +16,15 @@ Groups:
 from __future__ import annotations
 
 import numpy as np
-from scipy.ndimage import distance_transform_edt, maximum_filter, uniform_filter
+from scipy.ndimage import distance_transform_edt, maximum_filter, minimum_filter, uniform_filter
 
 from . import drainage
 
 RELEASE_MIN, RELEASE_MAX = 30.0, 50.0
 OPEN_CANOPY_M = 5.0
 # Widest window any feature looks across is 1500 m, so 750 m either side.
-# The CV buffer must be at least this.
+# The CV buffer must be at least this. (Features over a ~10 km setting were
+# tried and dropped: they cost Sea to Sky 0.03 macro F1.)
 MAX_REACH_M = 750.0
 
 
@@ -85,7 +86,7 @@ def overhead(z, res, release, recv, order):
             np.where(best > 0, length, 0).reshape(z.shape).astype(np.float32))
 
 
-def compute(dtm, dsm, res, flow=None):
+def compute(dtm, dsm, res, flow=None, landcover=None):
     """dict of feature name -> float32 array on the grid. NaN where dtm is."""
     bad = ~np.isfinite(dtm)
     z = _fill(dtm)
@@ -100,6 +101,21 @@ def compute(dtm, dsm, res, flow=None):
         w = _win(res, m)
         f[f"slope_mean_{m}"] = uniform_filter(slope, w).astype(np.float32)
         f[f"slope_max_{m}"] = maximum_filter(slope, w).astype(np.float32)
+    # Terrain complexity: how much slope and aspect vary around the pixel.
+    for m in (210, 450):
+        w = _win(res, m)
+        mean = uniform_filter(slope, w)
+        f[f"slope_std_{m}"] = np.sqrt(np.maximum(uniform_filter(slope * slope, w) - mean * mean, 0)).astype(np.float32)
+    an, ae = np.cos(np.radians(aspect)), np.sin(np.radians(aspect))
+    steep = slope >= 20  # aspect means little on flat ground
+    w = _win(res, 450)
+    wn, we = uniform_filter(an * steep, w), uniform_filter(ae * steep, w)
+    share = np.maximum(uniform_filter(steep.astype(np.float32), w), 1e-6)
+    f["aspect_spread_450"] = (1 - np.hypot(wn, we) / share).astype(np.float32)
+    # Drop below: cliffs and terrain traps under the pixel.
+    from scipy.ndimage import minimum_filter
+    for m in (210, 450):
+        f[f"drop_below_{m}"] = (z - minimum_filter(z, _win(res, m))).astype(np.float32)
     for m in (150, 450, 1500):
         w = _win(res, m)
         f[f"tpi_{m}"] = (z - uniform_filter(z, w)).astype(np.float32)
@@ -124,6 +140,15 @@ def compute(dtm, dsm, res, flow=None):
         f[f"steep35_frac_{m}"] = uniform_filter((slope >= 35).astype(np.float32), w).astype(np.float32)
     f["dist_release"] = (distance_transform_edt(~release) * res).astype(np.float32) if release.any() \
         else np.full(z.shape, 1e4, np.float32)
+    if landcover is not None:
+        for g, frac in landcover.items():
+            f[f"lc_{g}"] = frac
+            if g in ("trees", "ice", "bare"):
+                for m in (210, 900):
+                    f[f"lc_{g}_{m}"] = uniform_filter(frac, _win(res, m)).astype(np.float32)
+        ice = landcover["ice"] >= 0.5
+        f["dist_ice"] = ((distance_transform_edt(~ice) * res).astype(np.float32) if ice.any()
+                         else np.full(z.shape, 1e4, np.float32))
     recv, order = flow if flow is not None else drainage.flow(z)
     up, alpha, plen = overhead(z, res, release, recv, order)
     f["release_above"] = np.log1p(up).astype(np.float32)

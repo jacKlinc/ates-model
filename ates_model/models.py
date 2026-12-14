@@ -48,9 +48,9 @@ class GBM:
     """LightGBM on every feature, classes weighted equally (we score macro F1).
     Trains on at most max_rows rows, sampled evenly."""
     name = "LightGBM, all features"
-    max_rows = int(__import__("os").environ.get("GBM_ROWS", 1_200_000))
-    params = dict(n_estimators=int(__import__("os").environ.get("GBM_TREES", 600)), learning_rate=0.05,
-                  num_leaves=int(__import__("os").environ.get("GBM_LEAVES", 127)), min_child_samples=200,
+    max_rows = int(__import__("os").environ.get("GBM_ROWS", 600_000))
+    params = dict(n_estimators=int(__import__("os").environ.get("GBM_TREES", 400)), learning_rate=0.05,
+                  num_leaves=int(__import__("os").environ.get("GBM_LEAVES", 63)), min_child_samples=200,
                   subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0,
                   class_weight="balanced", n_jobs=int(__import__("os").environ.get("GBM_THREADS", 8)), verbose=-1)
 
@@ -67,11 +67,14 @@ class GBM:
         if len(y) > self.max_rows:
             idx = np.random.default_rng(0).choice(len(y), self.max_rows, replace=False)
             M, y = M[idx], y[idx]
-        self.model = lgb.LGBMClassifier(**self.params).fit(M, y)
+        seeds = int(__import__("os").environ.get("GBM_SEEDS", 1))
+        self.models = [lgb.LGBMClassifier(**self.params, random_state=s).fit(M, y) for s in range(seeds)]
+        self.model = self.models[0]
         return self
 
     def predict_proba(self, X):
-        return self.model.predict_proba(self._matrix(X))
+        M = self._matrix(X)
+        return np.mean([m.predict_proba(M) for m in self.models], axis=0)
 
     def predict(self, X):
         return self.model.classes_[self.predict_proba(X).argmax(1)].astype(np.uint8)

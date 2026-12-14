@@ -26,12 +26,16 @@ def load(path: Path):
     return d, X
 
 
-def out_of_fold(model_cls, X, y, xy, folds, keep_models=None):
+def out_of_fold(model_cls, X, y, xy, folds, keep_models=None, proba=None):
     pred = np.zeros_like(y)
     for f, train, test in folds.splits(xy):
         t = time.time()
         m = model_cls().fit({k: v[train] for k, v in X.items()}, y[train])
-        pred[test] = m.predict({k: v[test] for k, v in X.items()})
+        if proba is not None and hasattr(m, "predict_proba"):
+            proba[test] = m.predict_proba({k: v[test] for k, v in X.items()})
+            pred[test] = m.model.classes_[proba[test].argmax(1)]
+        else:
+            pred[test] = m.predict({k: v[test] for k, v in X.items()})
         if keep_models is not None:
             keep_models.append(m)
         print(f"    {model_cls.name}: fold {f} in {time.time() - t:.0f} s", file=sys.stderr)
@@ -118,7 +122,11 @@ def evaluate(path: Path, out: Path, k: int, buffer_m: float, models=None, autoat
         r, keep = {}, None
         for name, f in folds.items():
             fitted = []
-            p = out_of_fold(cls, X, y, xy, f, fitted)
+            proba = np.zeros((len(y), 3), np.float32) if name == "kNNDM blocks" else None
+            p = out_of_fold(cls, X, y, xy, f, fitted, proba)
+            if proba is not None and proba.any():
+                out.mkdir(parents=True, exist_ok=True)
+                np.savez_compressed(out / f"oof-{key}.npz", proba=proba, fold=f.fold)
             r[name] = by_region(y, p, region)
             if smooth_data and hasattr(cls, "predict_proba") and name == "kNNDM blocks":
                 from .smooth import smoothed_oof
