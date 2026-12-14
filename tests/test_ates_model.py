@@ -195,3 +195,15 @@ def test_gbm_learns_a_threshold():
     m.params = dict(m.params, n_estimators=50, min_child_samples=20)
     p = m.fit(X, y).predict(X)
     assert (p == y).mean() > 0.97
+
+
+def test_stack_context_averages_only_predicted_neighbours():
+    from ates_model.stack import context
+    # A 1 x 3 strip of pixels 60 m apart in one area; the middle has no prediction.
+    xy = np.array([[0.0, 0.0], [0.0, 60.0], [0.0, 120.0]])
+    proba = np.array([[1, 0, 0], [0, 0, 0], [0, 0, 1]], np.float32)
+    have = np.array([True, False, True])
+    ctx = context(proba, have, xy, np.zeros(3, int))
+    # The 5-cell window covers all three; the two predicted ones average.
+    assert np.allclose([ctx["ctx_p1_5"][0], ctx["ctx_p3_5"][0]], [0.5, 0.5])
+    assert np.isnan(ctx["ctx_p1_5"][1])  # pixels without a prediction get none
