@@ -166,3 +166,44 @@ def test_slope_models():
     y = np.repeat([1, 2, 3], 50).astype(np.uint8)
     m = SlopeLookup().fit({"slope": slope}, y)
     assert m.predict({"slope": np.array([12.5, 22.2, 33.9, 60.0, 0.0])}).tolist() == [1, 2, 3, 3, 1]
+
+
+def test_overhead_alpha_falls_with_distance():
+    # A 45-degree face above a long flat runout, draining south.
+    # A gentle valley across it (2 m per column) keeps the flow in the
+    # middle column; on a perfectly flat plane it drifts to the grid edge.
+    n, w = 60, 21
+    r, c = np.mgrid[0:n, 0:w].astype(np.float32)
+    z = np.where(r < 20, (20 - r) * 30.0 + 100, 100 - (r - 20) * 0.5) + 2 * np.abs(c - w // 2)
+    z = z.astype(np.float32)
+    from ates_model import features
+    f = features.compute(z, z, 30.0)
+    col = w // 2
+    assert f["release"][5, col] == 1  # the face is open and steep
+    alpha = f["alpha"][:, col]
+    assert alpha[25] > alpha[40] > 0, "alpha drops along the runout"
+    assert f["release_above"][45, col] > 0
+    assert f["path_len"][40, col] > f["path_len"][25, col]
+
+
+def test_gbm_learns_a_threshold():
+    from ates_model.models import GBM
+    rng = np.random.default_rng(0)
+    X = {"slope": rng.uniform(0, 60, 3000).astype(np.float32), "noise": rng.normal(size=3000).astype(np.float32)}
+    y = np.where(X["slope"] < 20, 1, np.where(X["slope"] < 40, 2, 3)).astype(np.uint8)
+    m = GBM()
+    m.params = dict(m.params, n_estimators=50, min_child_samples=20)
+    p = m.fit(X, y).predict(X)
+    assert (p == y).mean() > 0.97
+
+
+def test_stack_context_averages_only_predicted_neighbours():
+    from ates_model.stack import context
+    # A 1 x 3 strip of pixels 60 m apart in one area; the middle has no prediction.
+    xy = np.array([[0.0, 0.0], [0.0, 60.0], [0.0, 120.0]])
+    proba = np.array([[1, 0, 0], [0, 0, 0], [0, 0, 1]], np.float32)
+    have = np.array([True, False, True])
+    ctx = context(proba, have, xy, np.zeros(3, int))
+    # The 5-cell window covers all three; the two predicted ones average.
+    assert np.allclose([ctx["ctx_p1_5"][0], ctx["ctx_p3_5"][0]], [0.5, 0.5])
+    assert np.isnan(ctx["ctx_p1_5"][1])  # pixels without a prediction get none

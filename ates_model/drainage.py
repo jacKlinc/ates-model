@@ -67,7 +67,7 @@ def accumulation(recv: np.ndarray, order: np.ndarray) -> np.ndarray:
     return acc
 
 
-def basins(z: np.ndarray, res: float, min_area_m2: float = 2e6) -> np.ndarray:
+def basins(z: np.ndarray, res: float, min_area_m2: float = 2e6, flow_=None) -> np.ndarray:
     """Sub-basin id per pixel (int32, -1 for no data).
 
     Channels start where at least min_area_m2 drains through a cell. Each
@@ -76,7 +76,7 @@ def basins(z: np.ndarray, res: float, min_area_m2: float = 2e6) -> np.ndarray:
     smaller than a quarter of min_area_m2 are merged into the basin they
     drain to, so short links between close confluences don't make slivers.
     """
-    recv, order = flow(z)
+    recv, order = flow_ if flow_ is not None else flow(z)
     acc = accumulation(recv, order)
     min_cells = max(1, int(round(min_area_m2 / (res * res))))
     stream = acc >= min_cells
