@@ -1,0 +1,13 @@
+{
+ "rows": 60,
+ "cols": 30,
+ "cell": 10.0,
+ "params": {
+  "alpha": 25.0,
+  "exp": 1,
+  "flux": 0.0003,
+  "maxz": 270.0
+ },
+ "forest": false,
+ "release_cells": 30
+}
