@@ -207,3 +207,16 @@ def test_stack_context_averages_only_predicted_neighbours():
     # The 5-cell window covers all three; the two predicted ones average.
     assert np.allclose([ctx["ctx_p1_5"][0], ctx["ctx_p3_5"][0]], [0.5, 0.5])
     assert np.isnan(ctx["ctx_p1_5"][1])  # pixels without a prediction get none
+
+
+def test_gbm_always_returns_three_classes():
+    """A training fold without one class still gives (n, 3), in class order."""
+    from ates_model.models import GBM
+    rng = np.random.default_rng(0)
+    X = {"slope": rng.uniform(0, 60, 2000).astype(np.float32)}
+    y = np.where(X["slope"] < 30, 1, 3).astype(np.uint8)  # no class 2
+    m = GBM()
+    m.params = dict(m.params, n_estimators=30, min_child_samples=20)
+    p = m.fit(X, y).predict_proba({"slope": np.array([5.0, 55.0], np.float32)})
+    assert p.shape == (2, 3) and np.allclose(p[:, 1], 0) and np.allclose(p.sum(1), 1)
+    assert m.predict({"slope": np.array([5.0, 55.0], np.float32)}).tolist() == [1, 3]
