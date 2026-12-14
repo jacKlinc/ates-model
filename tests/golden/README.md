@@ -9,11 +9,12 @@ AutoATES v2.0 code in [ice-autoATES](https://github.com/jacKlinc/ice-autoATES)
 Takes about 10 minutes (the original Flow-Py is the slow part). Deterministic:
 rerunning gives the same files.
 
-- `flowpy/<case>/`: `meta.json` (grid, parameters), `dem.f32` (float32, NaN =
+- `flowpy/testdata/golden/<case>/` (Go convention: test data lives in the
+  package that reads it): `meta.json` (grid, parameters), `dem.f32` (float32, NaN =
   no data), `release.u8`, optional `forest.f32` (0..1), and the outputs of
   `calculation_effect` as gzipped float64: `zdelta`, `flux`, `count`,
   `zdelta_sum`, `fp_angle`, `fp_distance`. Read by `flowpy/flowpy_test.go`.
-- `pra/<case>.npz`: inputs, parameters, and the original's `windshelter`,
+- `tests/golden/pra/<case>.npz`: inputs, parameters, and the original's `windshelter`,
   `pra_continuous` and `pra_binary` rasters. Read by `tests/test_pra.py`.
 
 Fixtures are synthetic terrain (planes, a parabolic channel, cone, bowl,

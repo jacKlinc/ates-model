@@ -4,7 +4,7 @@ Runs the unmodified code from the AutoATES v2.0 checkout in ice-autoATES
 (autoates_v2/FlowPy_detrainment and autoates_v2/PRA) on small fixtures and
 writes what they return:
 
-    tests/golden/flowpy/<case>/  meta.json, dem.f32 (NaN = no data),
+    flowpy/testdata/golden/<case>/  meta.json, dem.f32 (NaN = no data),
                                  release.u8, [forest.f32], <output>.f64.gz
     tests/golden/pra/<case>.npz  inputs, parameters and outputs
 
@@ -128,7 +128,7 @@ def run_flowpy(fc, dem, release, forest, cell, p):
 
 
 def write_flowpy_case(name, dem, release, forest, cell, p, res):
-    d = OUT / "flowpy" / name
+    d = ROOT / "flowpy" / "testdata" / "golden" / name
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
     rows, cols = dem.shape

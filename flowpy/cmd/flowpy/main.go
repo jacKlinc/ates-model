@@ -8,8 +8,10 @@ package main
 
 import (
 	"encoding/binary"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -41,32 +43,43 @@ func writeF32(path string, v []float64) error {
 	return os.WriteFile(path, b, 0o644)
 }
 
+// errUsage means the arguments were wrong; the usage has been printed.
+var errUsage = errors.New("usage")
+
 func main() {
-	if err := run(); err != nil {
+	err := run(os.Args[1:], os.Stderr)
+	switch {
+	case errors.Is(err, errUsage), errors.Is(err, flag.ErrHelp):
+		os.Exit(2)
+	case err != nil:
 		fmt.Fprintln(os.Stderr, "flowpy:", err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
-	rows := flag.Int("rows", 0, "rows")
-	cols := flag.Int("cols", 0, "columns")
-	cell := flag.Float64("cell", 30, "cell size (m)")
-	dem := flag.String("dem", "", "DEM, float32")
-	rel := flag.String("release", "", "release, uint8")
-	forest := flag.String("forest", "", "forest effect 0..1, float32 (optional)")
-	out := flag.String("out", "", "output directory")
-	workers := flag.Int("workers", 0, "goroutines (0 = all CPUs)")
+func run(args []string, stderr io.Writer) error {
+	fs := flag.NewFlagSet("flowpy", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	rows := fs.Int("rows", 0, "rows")
+	cols := fs.Int("cols", 0, "columns")
+	cell := fs.Float64("cell", 30, "cell size (m)")
+	dem := fs.String("dem", "", "DEM, float32")
+	rel := fs.String("release", "", "release, uint8")
+	forest := fs.String("forest", "", "forest effect 0..1, float32 (optional)")
+	out := fs.String("out", "", "output directory")
+	workers := fs.Int("workers", 0, "goroutines (0 = all CPUs)")
 	p := flowpy.AutoATES
-	flag.Float64Var(&p.Alpha, "alpha", p.Alpha, "runout angle (deg)")
-	flag.IntVar(&p.Exp, "exp", p.Exp, "routing exponent")
-	flag.Float64Var(&p.FluxThreshold, "flux", p.FluxThreshold, "flux threshold")
-	flag.Float64Var(&p.MaxZDelta, "maxz", p.MaxZDelta, "max energy line height (m)")
-	flag.Parse()
+	fs.Float64Var(&p.Alpha, "alpha", p.Alpha, "runout angle (deg)")
+	fs.IntVar(&p.Exp, "exp", p.Exp, "routing exponent")
+	fs.Float64Var(&p.FluxThreshold, "flux", p.FluxThreshold, "flux threshold")
+	fs.Float64Var(&p.MaxZDelta, "maxz", p.MaxZDelta, "max energy line height (m)")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
 	n := *rows * *cols
-	if n == 0 || *dem == "" || *rel == "" || *out == "" {
-		flag.Usage()
-		os.Exit(2)
+	if *rows <= 0 || *cols <= 0 || *dem == "" || *rel == "" || *out == "" {
+		fs.Usage()
+		return errUsage
 	}
 	d, err := readF32(*dem, n)
 	if err != nil {
@@ -107,6 +120,6 @@ func run() error {
 			return err
 		}
 	}
-	fmt.Fprintf(os.Stderr, "flowpy: %d release cells on %dx%d in %s\n", nrel, *rows, *cols, time.Since(t).Round(time.Millisecond))
+	fmt.Fprintf(stderr, "flowpy: %d release cells on %dx%d in %s\n", nrel, *rows, *cols, time.Since(t).Round(time.Millisecond))
 	return nil
 }

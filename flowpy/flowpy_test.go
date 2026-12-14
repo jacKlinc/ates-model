@@ -3,7 +3,7 @@ package flowpy
 // Tests for the Flow-Py port.
 //
 // Golden tests compare against what the ORIGINAL Python Flow-Py returned on
-// the same input (tests/golden/flowpy, made by tests/oracle/make_goldens.py).
+// the same input (testdata/golden, made by tests/oracle/make_goldens.py at the repo root).
 // Property tests check things that must hold whatever the reference says.
 
 import (
@@ -18,7 +18,7 @@ import (
 	"testing"
 )
 
-const goldenDir = "../tests/golden/flowpy"
+const goldenDir = "testdata/golden"
 
 type golden struct {
 	name    string
@@ -85,7 +85,7 @@ func loadGoldens(t *testing.T) []golden {
 	t.Helper()
 	dirs, err := filepath.Glob(filepath.Join(goldenDir, "*", "meta.json"))
 	if err != nil || len(dirs) == 0 {
-		t.Fatalf("no golden cases in %s (run tests/oracle/make_goldens.py)", goldenDir)
+		t.Fatalf("no golden cases in %s (run tests/oracle/make_goldens.py from the repo root)", goldenDir)
 	}
 	var out []golden
 	for _, m := range dirs {
