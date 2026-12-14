@@ -111,8 +111,14 @@ def load_flowpy(ice: Path):
     return flow_core
 
 
+def f32(a):
+    """Inputs are stored as float32, so the original must see the same values."""
+    return None if a is None else np.asarray(a, np.float32).astype(np.float64)
+
+
 def run_flowpy(fc, dem, release, forest, cell, p):
     """The original calculation_effect, as AutoATES calls it."""
+    dem, forest = f32(dem), f32(forest)
     d = np.where(np.isfinite(dem), dem, NODATA).astype(np.float64)
     rel = release.astype(np.float64)
     fo = np.zeros_like(d) if forest is None else forest.astype(np.float64)
@@ -284,6 +290,7 @@ def main():
     ice = Path(sys.argv[1] if len(sys.argv) > 1 else "~/repos/ice-autoATES").expanduser()
     fc = load_flowpy(ice)
     for name, dem, rel, forest, cell, p in flowpy_cases(ice):
+        dem, forest = f32(dem), f32(forest)
         res = run_flowpy(fc, dem, rel, forest, cell, p)
         write_flowpy_case(name, dem, rel, forest, cell, p, res)
         print(f"flowpy {name}: {int(rel.sum())} release cells, {int(np.sum(res['count']))} visits", file=sys.stderr)
