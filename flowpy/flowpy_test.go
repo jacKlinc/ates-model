@@ -141,9 +141,9 @@ func run(t *testing.T, g *Grid, rel []bool, p Params, workers int) Result {
 	return r
 }
 
-// close says whether a and b agree to float64 rounding: the port does the
+// near says whether a and b agree to float64 rounding: the port does the
 // same arithmetic in a possibly different order.
-func close(a, b float64) bool {
+func near(a, b float64) bool {
 	return a == b || math.Abs(a-b) <= 1e-9+1e-9*math.Max(math.Abs(a), math.Abs(b))
 }
 
@@ -154,7 +154,7 @@ func compare(t *testing.T, label string, rows, cols int, got, want map[string][]
 		g := got[k]
 		bad := 0
 		for i := range w {
-			ok := close(g[i], w[i])
+			ok := near(g[i], w[i])
 			if k == "count" {
 				ok = g[i] == w[i] // visits are counted, so exact
 			}
