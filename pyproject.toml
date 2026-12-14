@@ -1,0 +1,26 @@
+[project]
+name = "ates-model"
+version = "0.1.0"
+description = "Learned ATES classification for Sea to Sky and the Rockies"
+requires-python = ">=3.13"
+dependencies = [
+    "lightgbm>=4.7.0",
+    "numpy>=2.5.5",
+    "pyproj>=3.8.0",
+    "rasterio>=1.5.2",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "shapely>=2.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,90 @@
+"""Build the training table: one row per sampled labelled pixel.
+
+Per area: a 30 m UTM grid, Copernicus elevation, the ATES zones burnt in,
+the features, and drainage blocks. Labelled pixels are sampled every
+`stride` pixels each way (60 m by default): neighbours 30 m apart add little
+but rows.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+import numpy as np
+from pyproj import Transformer
+
+from .drainage import basins
+from .features import FEATURES
+from .grid import ALBERS, DEM_CREDIT, fetch_dem, grid_for, burn_labels
+from .labels import REGIONS, Area, load_areas
+
+REGION_CODES = {"sea-to-sky": 0, "rockies": 1, "east-columbias": 2, "elsewhere": 3}
+BLOCK_AREA_M2 = 2e6
+# Block ids are area id * this + basin id, unique across areas.
+BLOCK_STRIDE = 100_000
+
+
+def build_area(area: Area, work: Path, stride: int) -> dict:
+    grid = grid_for(area)
+    z = fetch_dem(grid, work / "dem" / f"{area.id}.tif")
+    y = burn_labels(area, grid)
+    feats = {name: fn(z, grid.res) for name, fn in FEATURES.items()}
+    blocks = basins(z, grid.res, BLOCK_AREA_M2)
+    ok = (y > 0) & ~np.isnan(z) & (blocks >= 0)
+    for f in feats.values():
+        ok &= np.isfinite(f)
+    sub = np.zeros_like(ok)
+    sub[::stride, ::stride] = True
+    rows, cols = np.nonzero(ok & sub)
+    return {
+        "area": np.full(rows.size, area.id, np.int32),
+        "region": np.full(rows.size, REGION_CODES[area.region], np.int8),
+        "block": (area.id * BLOCK_STRIDE + blocks[rows, cols]).astype(np.int64),
+        "xy": grid.albers(rows, cols).astype(np.float64),
+        "y": y[rows, cols],
+        **{f"f_{k}": v[rows, cols] for k, v in feats.items()},
+    }
+
+
+def prediction_points(n: int = 20000, seed: int = 0) -> np.ndarray:
+    """Random points over the regions the map will cover, in BC Albers."""
+    rng = np.random.default_rng(seed)
+    boxes = list(REGIONS.values())
+    # Share points by box area so density is even.
+    areas = np.array([(n_ - s) * (e - w) * np.cos(np.radians((s + n_) / 2)) for s, w, n_, e in boxes])
+    counts = rng.multinomial(n, areas / areas.sum())
+    lon, lat = [], []
+    for (s, w, n_, e), c in zip(boxes, counts):
+        lat.append(rng.uniform(s, n_, c))
+        lon.append(rng.uniform(w, e, c))
+    tx = Transformer.from_crs("EPSG:4326", ALBERS, always_xy=True)
+    x, y = tx.transform(np.concatenate(lon), np.concatenate(lat))
+    return np.column_stack([x, y])
+
+
+def build(data: Path, work: Path, out: Path, stride: int = 2, workers: int = 6) -> None:
+    areas = load_areas(data)
+    print(f"{len(areas)} areas with zones", file=sys.stderr)
+    parts, failed = [], []
+    t0 = time.time()
+    with ProcessPoolExecutor(workers) as ex:
+        futs = {ex.submit(build_area, a, work, stride): a for a in areas}
+        for i, fut in enumerate(as_completed(futs), 1):
+            a = futs[fut]
+            try:
+                parts.append(fut.result())
+            except Exception as e:  # one bad area shouldn't stop the build
+                failed.append({"id": a.id, "name": a.name, "error": str(e)[:200]})
+            if i % 10 == 0 or i == len(areas):
+                print(f"  {i}/{len(areas)} areas, {time.time() - t0:.0f} s", file=sys.stderr)
+    table = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out, **table, pred_xy=prediction_points())
+    names = {a.id: {"name": a.name, "region": a.region} for a in areas}
+    out.with_suffix(".json").write_text(json.dumps(
+        {"areas": names, "failed": failed, "stride": stride, "block_area_m2": BLOCK_AREA_M2,
+         "features": list(FEATURES), "dem": DEM_CREDIT}, indent=1))
+    print(f"{table['y'].size} pixels from {len(parts)} areas; {len(failed)} failed", file=sys.stderr)
