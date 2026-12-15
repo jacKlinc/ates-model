@@ -17,31 +17,9 @@ from ates_model.grid import RES, Grid
 from ates_model.models import GBM
 from ates_model.stack import WINDOWS
 
+from synthetic import fake_landcover, fake_mrdem, terrain  # noqa: F401
+
 # ---- synthetic world ------------------------------------------------------
-
-
-def terrain(grid: Grid) -> np.ndarray:
-    """Ridges and valleys, 0-60 degree slopes, as a function of UTM x, y."""
-    r, c = np.mgrid[0:grid.nrows, 0:grid.ncols]
-    x, y = grid.centres(r, c)
-    return (2000 + 1200 * np.sin(x / 1200) * np.cos(y / 1500) + 0.04 * (x % 4000)).astype(np.float32)
-
-
-def fake_mrdem(grid, kind, out):
-    z = terrain(grid)
-    if kind == "dsm":
-        r, c = np.mgrid[0:grid.nrows, 0:grid.ncols]
-        x, _ = grid.centres(r, c)
-        z = z + np.where((x // 900) % 2 == 0, 20, 0).astype(np.float32)  # forest bands
-    return z
-
-
-def fake_landcover(grid, out):
-    r, c = np.mgrid[0:grid.nrows, 0:grid.ncols]
-    _, y = grid.centres(r, c)
-    water = ((y // 600) % 7 == 0).astype(np.float32)  # lake strips
-    zero = np.zeros(grid.shape, np.float32)
-    return {"trees": zero, "open": 1 - water, "bare": zero, "ice": zero, "water": water}
 
 
 @pytest.fixture

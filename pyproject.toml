@@ -24,6 +24,7 @@ module-root = ""
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.mutmut]
@@ -37,3 +38,11 @@ pytest_add_cli_args = ["-x", "-q", "-p", "no:cacheprovider"]
 mutate_only_covered_lines = true
 timeout_constant = 30
 timeout_multiplier = 3
+
+[tool.coverage.run]
+source = ["ates_model"]
+
+[tool.coverage.report]
+# uv run pytest --cov: fails below this.
+fail_under = 80
+show_missing = true

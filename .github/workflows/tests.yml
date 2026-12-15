@@ -1,0 +1,46 @@
+name: tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: GDAL command-line tools (map tile tests)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gdal-bin python3-gdal
+          # Ubuntu installs gdal2tiles without the .py suffix the code calls.
+          if ! command -v gdal2tiles.py >/dev/null && command -v gdal2tiles >/dev/null; then
+            sudo ln -s "$(command -v gdal2tiles)" /usr/local/bin/gdal2tiles.py
+          fi
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: pytest (fails under 80% coverage)
+        run: uv run pytest --cov
+
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: flowpy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: flowpy/go.mod
+          cache: false  # no dependencies, so no go.sum to key a cache on
+      - run: go test ./...
