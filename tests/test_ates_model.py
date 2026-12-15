@@ -245,3 +245,26 @@ def test_research_check_catches_bad_tags_and_links(tmp_path):
     assert any("unknown tag 'nope'" in p for p in problems)
     assert any("unknown paper 'missing'" in p for p in problems)
     assert any("unknown relation 'likes'" in p for p in problems)
+
+
+def test_research_text_licence_routing(tmp_path):
+    from ates_model import papers
+    assert papers.text_path("k", "https://creativecommons.org/licenses/by/4.0/", tmp_path).parent.name == "fulltext"
+    assert papers.text_path("k", "http://arxiv.org/licenses/nonexclusive-distrib/1.0/", tmp_path).parent.name == "fulltext-private"
+    assert papers.text_path("k", "", tmp_path).parent.name == "fulltext-private"
+
+
+def test_research_clean_marks_headings_and_drops_noise():
+    from ates_model import papers
+    raw = ("Header\n\n2\n\n2.1\n\nInput data\n\nThe DEM is con-\nverted here.\n\nHeader\n\n"
+           "3 Results\n\nHeader\n\nHeader\n\n1 Dept of Geography, SFU, Canada\n")
+    out = papers.clean(raw)
+    assert "## 2.1 Input data" in out and "## 3 Results" in out
+    assert "converted here." in out and "Header" not in out
+    assert "## 1 Dept" not in out
+
+
+def test_research_private_text_is_ignored_by_git():
+    import subprocess
+    r = subprocess.run(["git", "check-ignore", "-q", "research/fulltext-private/x.md"], cwd=__import__("pathlib").Path(__file__).parent.parent)
+    assert r.returncode == 0

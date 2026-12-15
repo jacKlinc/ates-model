@@ -12,6 +12,9 @@ findings = []
 findings_source = "none: Crossref has no abstract; read the paper before adding findings"
 used_in = ["docs/adr/0002-canopy-from-open-canopy-height-maps.md"]
 abstract = ""
+fulltext = "fulltext/tolan2024.md"
+fulltext_license = "https://creativecommons.org/licenses/by/4.0/"
+fulltext_source = "arXiv:2304.07213v3"
 
 [[links]]
 to = "lang2023"
