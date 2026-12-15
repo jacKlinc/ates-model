@@ -14,7 +14,7 @@ holds it there?
 grid. It then scores those labels against copies of themselves with the
 edges moved:
 
-- **shift:** the whole map moved d metres, in each of 8 directions;
+- **shift:** the whole map moved d metres north, south, east and west;
 - **wobble:** a smooth random displacement field with an RMS of d metres,
   varying over about 300 m, with 2 seeds.
 
