@@ -26,6 +26,9 @@ The evidence points to the labels:
 - **The model already works coarser than 30 m.** Training samples every
   second pixel, 60 m apart (`dataset.py`). The second stage looks at
   averages over 300 m, 660 m and 1.3 km (`stack.py`).
+- **Finer DEMs didn't help AutoATES.** At Connaught Creek, Sykes et al.
+  (2024) ran AutoATES on lidar, stereo photogrammetry and national
+  topographic DEMs at 5–26 m. Accuracy was 74.5% ± 1% for all of them.
 - **Finer free elevation data doesn't exist where it matters.** All free
   satellite DEMs are 30 m or coarser: Copernicus GLO-30, AW3D30 and SRTM.
   Aircraft lidar is the only finer ground model. LidarBC flies mainly
