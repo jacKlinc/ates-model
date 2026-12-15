@@ -220,3 +220,28 @@ def test_gbm_always_returns_three_classes():
     p = m.fit(X, y).predict_proba({"slope": np.array([5.0, 55.0], np.float32)})
     assert p.shape == (2, 3) and np.allclose(p[:, 1], 0) and np.allclose(p.sum(1), 1)
     assert m.predict({"slope": np.array([5.0, 55.0], np.float32)}).tolist() == [1, 3]
+
+
+# --- research store -------------------------------------------------------
+
+def test_research_store_is_valid():
+    from ates_model import papers
+    assert papers.check() == []
+
+
+def test_research_index_is_current():
+    from ates_model import papers
+    assert (papers.ROOT / "INDEX.md").read_text() == papers.index(), "run: python -m ates_model.papers index"
+
+
+def test_research_check_catches_bad_tags_and_links(tmp_path):
+    from ates_model import papers
+    (tmp_path / "papers").mkdir()
+    (tmp_path / "tags.toml").write_text('[tags]\nates = "x"\n')
+    (tmp_path / "papers" / "a2020.toml").write_text(
+        'key = "a2020"\ntitle = "T"\nauthors = ["A, B"]\nyear = 2020\ntags = ["ates", "nope"]\nsummary = "s"\n'
+        '\n[[links]]\nto = "missing"\nrel = "likes"\n')
+    problems = papers.check(tmp_path)
+    assert any("unknown tag 'nope'" in p for p in problems)
+    assert any("unknown paper 'missing'" in p for p in problems)
+    assert any("unknown relation 'likes'" in p for p in problems)

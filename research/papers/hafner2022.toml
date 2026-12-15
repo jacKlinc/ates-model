@@ -1,0 +1,23 @@
+key = "hafner2022"
+title = "Automated avalanche mapping from SPOT 6/7 satellite imagery with deep learning: results, evaluation, potential and limitations"
+authors = ["Hafner, Elisabeth D.", "Barton, Patrick", "Daudt, Rodrigo Caye", "Wegner, Jan Dirk", "Schindler, Konrad", "Bühler, Yves"]
+year = 2022
+venue = "The Cryosphere"
+doi = "10.5194/tc-16-3517-2022"
+url = "https://doi.org/10.5194/tc-16-3517-2022"
+verified = true  # metadata from Crossref by DOI
+tags = ["avalanche-detection", "remote-sensing", "machine-learning", "expert-agreement", "switzerland"]
+summary = "Deep learning maps avalanches in SPOT 6/7 imagery; shows annotators' outlines agree only so well."
+findings = [
+  "DeepLabV3+ trained on 24,778 manually drawn avalanche outlines, split into geographically disjoint regions.",
+  "Test scores: probability of detection 0.610, positive predictive value 0.668, F1 0.625.",
+  "Outlines drawn by different experts agreed at about the same F1 as the model: a ceiling set by the labels.",
+]
+findings_source = "abstract"
+used_in = ["docs/adr/0001-labels-are-the-ceiling.md"]
+abstract = "Spatially dense and continuous information on avalanche occurrences is crucial for numerous safety-related applications such as avalanche warning, hazard zoning, hazard mitigation measures, forestry, risk management and numerical simulations. This information is today still collected in a non-systematic way by observers in the field. Current research has explored the application of remote sensing technology to fill this information gap by providing spatially continuous information on avalanche occurrences over large regions. Previous investigations have confirmed the high potential of avalanche mapping from remotely sensed imagery to complement existing databases. Currently, the bottleneck for fast data provision from optical data is the time-consuming manual mapping. In our study we deploy a slightly adapted DeepLabV3+, a state-of-the-art deep learning model, to automatically identify and map avalanches in SPOT 6/7 imagery from 24 January 2018 and 16 January 2019. We relied on 24 778 manually annotated avalanche polygons split into geographically disjointed regions for training, validating and testing. Additionally, we investigate generalization ability by testing our best model configuration on SPOT 6/7 data from 6 January 2018 and comparing it to avalanches we manually annotated for that purpose. To assess the quality of the model results, we investigate the probability of detection (POD), the positive predictive value (PPV) and the F1 score. Additionally, we assessed the reproducibility of manually annotated avalanches in a small subset of our data. We achieved an average POD of 0.610, PPV of 0.668 and an F1 score of 0.625 in our test areas and found an F1 score in the same range for avalanche outlines annotated by different experts. Our model and approach are an important step towards a fast and comprehensive documentation of avalanche periods from optical satellite imagery in the future, complementing existing avalanche databases. This will have a large impact on safety-related applications, making mountain regions safer."
+
+[[links]]
+to = "eckerstorfer2019"
+rel = "compares"
+note = "optical rather than radar detection"

@@ -1,0 +1,17 @@
+key = "lang2023"
+title = "A high-resolution canopy height model of the Earth"
+authors = ["Lang, Nico", "Jetz, Walter", "Schindler, Konrad", "Wegner, Jan Dirk"]
+year = 2023
+venue = "Nature Ecology &amp; Evolution"
+doi = "10.1038/s41559-023-02206-6"
+url = "https://doi.org/10.1038/s41559-023-02206-6"
+verified = true  # metadata from Crossref by DOI
+tags = ["canopy-height", "forest", "remote-sensing", "machine-learning"]
+summary = "ETH 10 m global canopy height for 2020: the second candidate in ADR 0002."
+findings = [
+  "Global canopy height at 10 m for 2020, from a probabilistic deep learning model fusing GEDI lidar with Sentinel-2.",
+  "Gives an uncertainty for every estimate, and retrieves tall canopies better than earlier approaches.",
+]
+findings_source = "abstract"
+used_in = ["docs/adr/0002-canopy-from-open-canopy-height-maps.md"]
+abstract = "The worldwide variation in vegetation height is fundamental to the global carbon cycle and central to the functioning of ecosystems and their biodiversity. Geospatially explicit and, ideally, highly resolved information is required to manage terrestrial ecosystems, mitigate climate change and prevent biodiversity loss. Here we present a comprehensive global canopy height map at 10 m ground sampling distance for the year 2020. We have developed a probabilistic deep learning model that fuses sparse height data from the Global Ecosystem Dynamics Investigation (GEDI) space-borne LiDAR mission with dense optical satellite images from Sentinel-2. This model retrieves canopy-top height from Sentinel-2 images anywhere on Earth and quantifies the uncertainty in these estimates. Our approach improves the retrieval of tall canopies with typically high carbon stocks. According to our map, only 5% of the global landmass is covered by trees taller than 30 m. Further, we find that only 34% of these tall canopies are located within protected areas. Thus, the approach can serve ongoing efforts in forest conservation and has the potential to foster advances in climate, carbon and biodiversity modelling."

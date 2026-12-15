@@ -1,0 +1,18 @@
+key = "veitinger2016"
+title = "Potential slab avalanche release area identification from estimated winter terrain: a multi-scale, fuzzy logic approach"
+authors = ["Veitinger, Jochen", "Purves, Ross Stuart", "Sovilla, Betty"]
+year = 2016
+venue = "Natural Hazards and Earth System Sciences"
+doi = "10.5194/nhess-16-2211-2016"
+url = "https://doi.org/10.5194/nhess-16-2211-2016"
+verified = true  # metadata from Crossref by DOI
+tags = ["release-area", "dem", "switzerland"]
+summary = "The PRA model with multi-scale roughness and wind shelter that AutoATES builds on."
+findings = [
+  "Multi-scale roughness captures fine terrain and how snow smooths it, which sets release area size and location.",
+  "A wind shelter index lets release scenarios follow wind direction or single storms.",
+  "Outperformed a slope-only approach against historical avalanches, especially frequent ones.",
+]
+findings_source = "abstract"
+used_in = ["ates_model/pra.py"]
+abstract = "Avalanche hazard assessment requires a very precise estimation of the release area, which still depends, to a large extent, on expert judgement of avalanche specialists. Therefore, a new algorithm for automated identification of potential avalanche release areas was developed. It overcomes some of the limitations of previous tools, which are currently not often applied in hazard mitigation practice. By introducing a multi-scale roughness parameter, fine-scale topography and its attenuation under snow influence is captured. This allows the assessment of snow influence on terrain morphology and, consequently, potential release area size and location. The integration of a wind shelter index enables the user to define release area scenarios as a function of the prevailing wind direction or single storm events. A case study illustrates the practical usefulness of this approach for the definition of release area scenarios under varying snow cover and wind conditions. A validation with historical data demonstrated an improved estimation of avalanche release areas. Our method outperforms a slope-based approach, in particular for more frequent avalanches; however, the application of the algorithm as a forecasting tool remains limited, as snowpack stability is not integrated. Future research activity should therefore focus on the coupling of the algorithm with snowpack conditions."

@@ -1,0 +1,38 @@
+key = "toft2024"
+title = "AutoATES v2.0: Automated Avalanche Terrain Exposure Scale mapping"
+authors = ["Toft, Håvard B.", "Sykes, John", "Schauer, Andrew", "Hendrikx, Jordy", "Hetland, Audun"]
+year = 2024
+venue = "Natural Hazards and Earth System Sciences"
+doi = "10.5194/nhess-24-1779-2024"
+url = "https://doi.org/10.5194/nhess-24-1779-2024"
+verified = true  # metadata from Crossref by DOI
+tags = ["autoates", "release-area", "runout", "forest", "validation", "canada"]
+summary = "AutoATES v2.0, the baseline this model is compared against; its PRA and Flow-Py steps are ported in this repo."
+findings = [
+  "Improves the PRA model, uses Flow-Py for runout, and adds forest density to the PRA, to Flow-Py and to a new post-forest-classification step.",
+  "Against the two expert consensus maps, F1 rose from 64% to 77% at Bow Summit and from 40% to 71% at Connaught Creek compared with v1.0.",
+  "Names finding optimal input parameters for different regions and climates as the main limit on large-scale ATES classification.",
+]
+findings_source = "abstract"
+used_in = ["README.md", "ates_model/pra.py", "flowpy/"]
+abstract = "Avalanche risk assessment is complex and challenging, with terrain assessment as one of the most fundamental factors. To aid people's terrain assessment, Parks Canada developed the Avalanche Terrain Exposure Scale (ATES), a system that classifies the severity of avalanche terrain into five classes from non-avalanche terrain to extreme terrain. Manual classification is laborious and dependent on expert's assessments. To ease the process Larsen et al. (2020) developed an automated ATES model (AutoATES v1.0). Although the model allowed large-scale mapping, it had some significant limitations. This paper presents an improved AutoATES v2.0 model improving the potential release area (PRA) model, utilizing the new Flow-Py runout simulation package. Furthermore, it incorporates forest density data in the PRA, in Flow-Py, and in a newly developed post-forest-classification step. AutoATES v2.0 has also been rewritten in open-source software, making it more widely available. The paper includes a validation of the model measured against two consensus maps made by three experts at two different locations in western Canada. For Bow Summit, the F 1 score (a measure of how well the model performs) improved from 64 % to 77 %. For Connaught Creek, the F 1 score improved from 40 % to 71 %. The main challenge limiting large-scale ATES classification is the determination of optimal input parameters for different regions and climates. In areas where AutoATES v2.0 is applied, it can be a valuable tool for avalanche risk assessment and decision-making. Ultimately, our goal is for AutoATES v2.0 to enable efficient, regional-scale, and potentially global ATES mapping in a standardized manner rather than based solely on expert judgment."
+
+[[links]]
+to = "larsen2020"
+rel = "extends"
+note = "AutoATES v1.0"
+
+[[links]]
+to = "damboise2022"
+rel = "uses-method"
+note = "Flow-Py runout"
+
+[[links]]
+to = "veitinger2016"
+rel = "uses-method"
+note = "PRA with roughness and wind shelter"
+
+[[links]]
+to = "sykes2022"
+rel = "uses-method"
+note = "PRA in forested terrain"

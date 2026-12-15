@@ -1,0 +1,19 @@
+key = "tolan2024"
+title = "Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar"
+authors = ["Tolan, Jamie", "Yang, Hung-I", "Nosarzewski, Benjamin", "Couairon, Guillaume", "Vo, Huy V.", "Brandt, John", "Spore, Justine", "Majumdar, Sayantan", "Haziza, Daniel", "Vamaraju, Janaki", "Moutakanni, Theo", "Bojanowski, Piotr", "Johns, Tracy", "White, Brian", "Tiecke, Tobias", "Couprie, Camille"]
+year = 2024
+venue = "Remote Sensing of Environment"
+doi = "10.1016/j.rse.2023.113888"
+url = "https://doi.org/10.1016/j.rse.2023.113888"
+verified = true  # metadata from Crossref by DOI
+tags = ["canopy-height", "forest", "remote-sensing", "machine-learning"]
+summary = "Meta/WRI 1 m global canopy height: the main candidate in ADR 0002."
+findings = []
+findings_source = "none: Crossref has no abstract; read the paper before adding findings"
+used_in = ["docs/adr/0002-canopy-from-open-canopy-height-maps.md"]
+abstract = ""
+
+[[links]]
+to = "lang2023"
+rel = "compares"
+note = "both are global canopy height maps from imagery"
