@@ -86,11 +86,17 @@ def overhead(z, res, release, recv, order):
             np.where(best > 0, length, 0).reshape(z.shape).astype(np.float32))
 
 
-def compute(dtm, dsm, res, flow=None, landcover=None):
-    """dict of feature name -> float32 array on the grid. NaN where dtm is."""
+def compute(dtm, dsm, res, flow=None, landcover=None, chm=None, chm_mode="add"):
+    """dict of feature name -> float32 array on the grid. NaN where dtm is.
+
+    chm: CHMv2 stats from canopy.fetch_chm, or None. chm_mode "add" keeps the
+    DSM - DTM canopy and adds CHMv2 features; "replace" also takes canopy
+    height, tree cover and so release areas from CHMv2 instead."""
     bad = ~np.isfinite(dtm)
     z = _fill(dtm)
     canopy = np.clip(_fill(dsm) - z, 0, 60) if dsm is not None else np.zeros_like(z)
+    if chm is not None and chm_mode == "replace":
+        canopy = chm["mean"]
     slope, aspect = slope_aspect(z, res)
     f = {"slope": slope,
          "aspect_n": np.cos(np.radians(aspect)).astype(np.float32),
@@ -123,6 +129,14 @@ def compute(dtm, dsm, res, flow=None, landcover=None):
     f["relief_1500"] = (maximum_filter(z, w) - z).astype(np.float32)
     f["canopy_h"] = canopy.astype(np.float32)
     trees = (canopy >= OPEN_CANOPY_M).astype(np.float32)
+    if chm is not None and chm_mode == "replace":
+        trees = (chm["cover"] >= 0.5).astype(np.float32)
+    if chm is not None:
+        for k, v in chm.items():
+            f[f"chm_{k}"] = v.astype(np.float32)
+        for m in (90, 210, 450):
+            f[f"chm_cover_{m}"] = uniform_filter(chm["cover"], _win(res, m)).astype(np.float32)
+        f["chm_gap_210"] = uniform_filter(chm["gap"], _win(res, 210)).astype(np.float32)
     for m in (90, 210, 450, 900):
         f[f"cover_{m}"] = uniform_filter(trees, _win(res, m)).astype(np.float32)
     # Elevation above the local treeline: the 90th percentile elevation of

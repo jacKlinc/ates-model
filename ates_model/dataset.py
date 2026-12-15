@@ -26,8 +26,9 @@ BLOCK_AREA_M2 = 2e6
 BLOCK_STRIDE = 100_000
 
 
-def area_layers(area: Area, work: Path):
-    """grid, labels, features and blocks for one area."""
+def area_layers(area: Area, work: Path, chm_mode: str = "none"):
+    """grid, labels, features and blocks for one area. chm_mode: none, add or
+    replace (see features.compute)."""
     grid = grid_for(area)
     dtm = fetch_mrdem(grid, "dtm", work / "dtm" / f"{area.id}.tif")
     dsm = fetch_mrdem(grid, "dsm", work / "dsm" / f"{area.id}.tif")
@@ -35,14 +36,18 @@ def area_layers(area: Area, work: Path):
     z = np.where(np.isfinite(dtm), dtm, np.nanmin(dtm))
     fl = drainage.flow(z)
     lc = fetch_landcover(grid, work / "landcover" / f"{area.id}.tif")
-    feats = features.compute(dtm, dsm, grid.res, flow=fl, landcover=lc)
+    chm = None
+    if chm_mode != "none":
+        from .canopy import fetch_chm
+        chm = fetch_chm(grid, work / "chm" / f"{area.id}.tif")
+    feats = features.compute(dtm, dsm, grid.res, flow=fl, landcover=lc, chm=chm, chm_mode=chm_mode)
     blocks = drainage.basins(z, grid.res, BLOCK_AREA_M2, flow_=fl)
     blocks[~np.isfinite(dtm)] = -1
     return grid, y, feats, blocks, dtm
 
 
-def build_area(area: Area, work: Path, stride: int) -> dict:
-    grid, y, feats, blocks, z = area_layers(area, work)
+def build_area(area: Area, work: Path, stride: int, chm_mode: str = "none") -> dict:
+    grid, y, feats, blocks, z = area_layers(area, work, chm_mode)
     ok = (y > 0) & ~np.isnan(z) & (blocks >= 0)
     for f in feats.values():
         ok &= np.isfinite(f)
@@ -85,13 +90,13 @@ def prediction_points(n: int = 20000, seed: int = 0) -> np.ndarray:
     return np.column_stack([x, y])
 
 
-def build(data: Path, work: Path, out: Path, stride: int = 2, workers: int = 6) -> None:
+def build(data: Path, work: Path, out: Path, stride: int = 2, workers: int = 6, chm_mode: str = "none") -> None:
     areas = load_areas(data)
     print(f"{len(areas)} areas with zones", file=sys.stderr)
     parts, failed = [], []
     t0 = time.time()
     with ProcessPoolExecutor(workers) as ex:
-        futs = {ex.submit(build_area, a, work, stride): a for a in areas}
+        futs = {ex.submit(build_area, a, work, stride, chm_mode): a for a in areas}
         for i, fut in enumerate(as_completed(futs), 1):
             a = futs[fut]
             try:
@@ -106,5 +111,5 @@ def build(data: Path, work: Path, out: Path, stride: int = 2, workers: int = 6) 
     names = {a.id: {"name": a.name, "region": a.region} for a in areas}
     out.with_suffix(".json").write_text(json.dumps(
         {"areas": names, "failed": failed, "stride": stride, "block_area_m2": BLOCK_AREA_M2,
-         "features": sorted(k[2:] for k in table if k.startswith("f_")), "dem": MRDEM_CREDIT, "landcover": WORLDCOVER_CREDIT}, indent=1))
+         "features": sorted(k[2:] for k in table if k.startswith("f_")), "dem": MRDEM_CREDIT, "landcover": WORLDCOVER_CREDIT, "chm_mode": chm_mode}, indent=1))
     print(f"{table['y'].size} pixels from {len(parts)} areas; {len(failed)} failed", file=sys.stderr)

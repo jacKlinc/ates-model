@@ -177,6 +177,8 @@ def main(argv=None):
     b.add_argument("--out", type=Path, default=Path("data/dataset.npz"))
     b.add_argument("--stride", type=int, default=2)
     b.add_argument("--workers", type=int, default=6)
+    b.add_argument("--chm", choices=["none", "add", "replace"], default="none",
+                   help="CHMv2 canopy features: add them, or replace the DSM - DTM canopy with them")
     e = sub.add_parser("evaluate", help="score the models with spatial cross-validation")
     e.add_argument("--dataset", type=Path, default=Path("data/dataset.npz"))
     e.add_argument("--out", type=Path, default=Path("out"))
@@ -191,7 +193,7 @@ def main(argv=None):
     if a.cmd == "build":
         if not a.data:
             p.error("--data or ATES_DATA is required")
-        dataset.build(a.data, a.work, a.out, a.stride, a.workers)
+        dataset.build(a.data, a.work, a.out, a.stride, a.workers, a.chm)
     else:
         evaluate(a.dataset, a.out, a.k, a.buffer, a.models, a.autoates, a.folds, not a.no_cross, a.smooth)
 
