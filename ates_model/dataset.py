@@ -33,7 +33,12 @@ def _runout(z, canopy, res, out):
     return runout.cached(z, canopy, res, out, workers=int(os.environ.get("FLOWPY_WORKERS", 0)))
 
 
-EXTRAS = {"runout": _runout}
+def _edges(z, canopy, res, out):
+    from . import edges
+    return edges.cached(z, canopy, res, out)
+
+
+EXTRAS = {"runout": _runout, "edges": _edges}
 
 
 def extra_features(extras, dtm, dsm, res, work: Path, area_id) -> dict:
