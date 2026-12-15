@@ -1,0 +1,23 @@
+key = "larsen2020"
+title = "Developing nationwide avalanche terrain maps for Norway"
+authors = ["Larsen, Håvard T.", "Hendrikx, Jordy", "Slåtten, Martine S.", "Engeset, Rune V."]
+year = 2020
+venue = "Natural Hazards"
+doi = "10.1007/s11069-020-04104-7"
+url = "https://doi.org/10.1007/s11069-020-04104-7"
+verified = true  # metadata from Crossref by DOI
+tags = ["ates", "autoates", "release-area", "runout", "forest", "validation", "norway"]
+summary = "AutoATES v1.0: the first nationwide automated ATES map, and the first to report forest as the weak point."
+findings = [
+  "Automated ATES for all of Norway at 10 m, from the ATES technical model's terrain thresholds, a PRA model and TauDEM runout.",
+  "Mostly matched expert maps and routes in open terrain.",
+  "Mixed results in forest, put down to a lack of vegetation data at a suitable scale; about 70% of Norwegian backcountry terrain is above tree line.",
+]
+findings_source = "abstract"
+used_in = ["docs/adr/0002-canopy-from-open-canopy-height-maps.md"]
+abstract = "Snow avalanches are a significant natural hazard in Norway. One method to manage the backcountry avalanche hazard is through detailed mapping of avalanche terrain. Avalanche terrain can be mapped using a variety of methods, including using the Avalanche Terrain Exposure Scale (ATES); however, manual classification of terrain using ATES is time consuming. This study has developed and compared a fully automated algorithm to provide ATES mapping for all of Norway. Our new algorithm is based on the technical model for ATES mapping. This model has specific terrain-based thresholds that can be applied for automated terrain-based modeling. Our algorithm expands on prior work by including the potential release area (PRA) model to identify and calculate the likelihood of an avalanche releasing from a start zone. We also use the raster-based TauDEM-model to determine the avalanche runout length. The final product is a 10-m resolution ATES map. We compared this nationwide ATES map with areas that have been manually mapped by avalanche experts, and find that the automated approach yields similar and reliable results. In addition to comparing mapped areas, we also examine manually mapped linear routes and compare these with the automated mapped ATES areas. Our results suggest that for open terrain, the vast majority of the manually classified tracks are predominantly in the same ATES class as our algorithm. For forested areas, we get mixed results, which can be attributed to a lack of suitable vegetation data at an appropriate scale. Despite this limitation, the current ATES algorithm and resulting spatial data are already valuable as a large portion (~ 70%) of the Norwegian backcountry terrain is above tree line. The automated algorithm is also useful to ensure consistent manual classification across different regions in Norway, or globally, and will permit greater reproducibility and easier updating of mapping for the future."
+
+[[links]]
+to = "veitinger2016"
+rel = "uses-method"
+note = "PRA"

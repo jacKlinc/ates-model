@@ -9,3 +9,6 @@ __pycache__/
 .coverage
 tests/oracle/fuzz-failures/
 mutants/
+
+# Full texts we may not redistribute (see ates_model/papers.py)
+research/fulltext-private/

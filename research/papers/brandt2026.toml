@@ -1,0 +1,30 @@
+key = "brandt2026"
+title = "CHMv2: Improvements in Global Canopy Height Mapping using DINOv3"
+authors = ["Brandt, John", "Yi, Seungeun", "Tolan, Jamie", "Li, Xinyuan", "Potapov, Peter", "Ertel, Jessica", "Spore, Justine", "Vo, Huy V.", "Ramamonjisoa, Michaël", "Labatut, Patrick", "Bojanowski, Piotr", "Couprie, Camille"]
+year = 2026
+venue = "arXiv preprint"
+doi = "10.48550/arXiv.2603.06382"
+url = "https://arxiv.org/abs/2603.06382"
+verified = true  # metadata from arXiv API
+tags = ["canopy-height", "forest", "remote-sensing", "machine-learning"]
+summary = "Meta's CHMv2, a newer 1 m global canopy height map that keeps canopy edges and gaps: the strongest candidate for ADR 0002."
+findings = [
+  "Global canopy height at about 1 m from high-resolution optical satellite imagery, using a depth-estimation model built on DINOv3 and trained against airborne lidar canopy height models.",
+  "Compared with existing products: more accurate, less biased in tall forest, and better at keeping fine structure such as canopy edges and gaps.",
+  "Validated against independent airborne lidar test sets and tens of millions of GEDI and ICESat-2 observations, across major forest biomes.",
+]
+findings_source = "abstract"
+used_in = ["docs/adr/0002-canopy-from-open-canopy-height-maps.md"]
+abstract = "Accurate canopy height information is essential for quantifying forest carbon, monitoring restoration and degradation, and assessing habitat structure, yet high-fidelity measurements from airborne laser scanning (ALS) remain unevenly available globally. Here we present CHMv2, a global, meter-resolution canopy height map derived from high-resolution optical satellite imagery using a depth-estimation model built on DINOv3 and trained against ALS canopy height models. Compared to existing products, CHMv2 substantially improves accuracy, reduces bias in tall forests, and better preserves fine-scale structure such as canopy edges and gaps. These gains are enabled by a large expansion of geographically diverse training data, automated data curation and registration, and a loss formulation and data sampling strategy tailored to canopy height distributions. We validate CHMv2 against independent ALS test sets and against tens of millions of GEDI and ICESat-2 observations, demonstrating consistent performance across major forest biomes."
+fulltext = "fulltext/brandt2026.md"
+fulltext_license = "https://creativecommons.org/licenses/by/4.0/"
+fulltext_source = "arXiv:2603.06382v1"
+
+[[links]]
+to = "tolan2024"
+rel = "supersedes"
+note = "v2 of the same Meta canopy height map"
+
+[[links]]
+to = "lang2023"
+rel = "compares"
