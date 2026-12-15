@@ -146,6 +146,15 @@ What changes:
 - **Report the ceiling next to the headline.** "0.80, against about 0.93–0.97
   if the edges were drawn 30–60 m off" is the honest version.
 
+### Edge features (2026-12-15)
+
+Explicit distances to slope breaks, ridges, channels and the forest edge
+didn't help: +0.0004 macro F1, and no change within 60 m of an edge
+([experiment](../../experiments/2026-12-15-edges/README.md)). With the
+visible edges handed to the model, its edges still don't match the drawn
+ones. That points to mapper judgment rather than unseen terrain, and ties
+the plateau more firmly to the labels.
+
 ## Consequences
 
 - Effort moves from inputs to measurement. Gains may show up as a better

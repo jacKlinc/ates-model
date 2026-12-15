@@ -1,0 +1,57 @@
+{
+ "dataset": "data/dataset-edges.npz",
+ "features": 68,
+ "untuned": {
+  "all": 0.7936,
+  "0-60 m": 0.5836,
+  "60-150 m": 0.7664,
+  "over 150 m": 0.8503,
+  "sea-to-sky": 0.7477,
+  "east-columbias": 0.7076,
+  "elsewhere": 0.7927,
+  "recall": {
+   "simple": 0.8595,
+   "challenging": 0.7242,
+   "complex": 0.8118
+  },
+  "complex_rated_lower": 0.1882
+ },
+ "tuned": {
+  "all": 0.7958,
+  "0-60 m": 0.5882,
+  "60-150 m": 0.7746,
+  "over 150 m": 0.8513,
+  "sea-to-sky": 0.7602,
+  "east-columbias": 0.7224,
+  "elsewhere": 0.7933,
+  "recall": {
+   "simple": 0.8774,
+   "challenging": 0.7328,
+   "complex": 0.7732
+  },
+  "complex_rated_lower": 0.2268
+ },
+ "weights": {
+  "0": [
+   0.8,
+   0.6
+  ],
+  "1": [
+   0.8,
+   0.55
+  ],
+  "2": [
+   0.75,
+   0.55
+  ],
+  "3": [
+   0.85,
+   0.65
+  ],
+  "4": [
+   0.8,
+   0.55
+  ]
+ },
+ "seconds": 597
+}
