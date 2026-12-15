@@ -91,9 +91,10 @@ correlates with the MRDEM canopy height at 0.71.
    - The MRDEM canopy and WorldCover's tree share already carry most of the
      forest signal a 30 m pixel can use. The 0.71 correlation means the
      maps disagree in detail, but the model doesn't seem to need that detail.
-   - CHMv2's imagery, mostly from 2017–2024, may not match the dates of the
-     hand-drawn maps. That would cost where logging, fire or regrowth
-     happened between them.
+   - CHMv2's imagery may not match the dates of the hand-drawn maps. It
+     uses Maxar's Vivid2 mosaic, spanning 2018–2020 according to the CHMv1
+     paper (`tolan2024`). That would cost where logging, fire or regrowth
+     happened between the imagery and the maps.
 
 ## Caveats
 
