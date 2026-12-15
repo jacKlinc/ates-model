@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/binary"
 	"errors"
 	"io"
 	"math"
@@ -66,7 +67,7 @@ func TestRunMatchesLibrary(t *testing.T) {
 	if err := run(args, &stderr); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(stderr.String(), "10 release cells on 40x20") {
+	if !strings.HasPrefix(stderr.String(), "flowpy: 10 release cells on 40x20 in ") {
 		t.Fatalf("stderr %q", stderr.String())
 	}
 	g := &flowpy.Grid{Rows: rows, Cols: cols, CellSize: 10, DEM: dem, Forest: forest}
@@ -145,6 +146,7 @@ func TestRunErrors(t *testing.T) {
 	}{
 		{"no args", nil, ""},
 		{"zero rows", []string{"-rows", "0", "-cols", c, "-dem", demP, "-release", relP, "-out", dir}, ""},
+		{"zero cols", []string{"-rows", r, "-cols", "0", "-dem", demP, "-release", relP, "-out", dir}, ""},
 		{"negative size", []string{"-rows", "-4", "-cols", "-5", "-dem", demP, "-release", relP, "-out", dir}, ""},
 		{"no out", []string{"-rows", r, "-cols", c, "-dem", demP, "-release", relP}, ""},
 		{"bad flag", []string{"-nope"}, "flag provided but not defined"},
@@ -164,5 +166,36 @@ func TestRunErrors(t *testing.T) {
 		case tc.want != "" && (err == nil || !strings.Contains(err.Error(), tc.want)):
 			t.Errorf("%s: err %v, want %q", tc.name, err, tc.want)
 		}
+	}
+}
+
+func TestRunF64IsExact(t *testing.T) {
+	dir := t.TempDir()
+	rows, cols, dem, rel := slope()
+	writeF32(filepath.Join(dir, "dem.f32"), dem)
+	os.WriteFile(filepath.Join(dir, "rel.u8"), rel, 0o644)
+	args := []string{"-rows", strconv.Itoa(rows), "-cols", strconv.Itoa(cols), "-f64",
+		"-dem", filepath.Join(dir, "dem.f32"), "-release", filepath.Join(dir, "rel.u8"), "-out", dir}
+	if err := run(args, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	g := &flowpy.Grid{Rows: rows, Cols: cols, CellSize: 30, DEM: dem}
+	release := make([]bool, rows*cols)
+	for i, v := range rel {
+		release[i] = v != 0
+	}
+	want, _ := flowpy.Run(g, release, flowpy.AutoATES, 1)
+	b, err := os.ReadFile(filepath.Join(dir, "fp_angle.f64"))
+	if err != nil || len(b) != 8*rows*cols {
+		t.Fatalf("%v, %d bytes", err, len(b))
+	}
+	for i := range want.FPTravelAng {
+		got := math.Float64frombits(binary.LittleEndian.Uint64(b[8*i:]))
+		if got != want.FPTravelAng[i] {
+			t.Fatalf("fp_angle[%d] = %v, want %v exactly", i, got, want.FPTravelAng[i])
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "fp_angle.f32")); err == nil {
+		t.Fatal("-f64 also wrote float32")
 	}
 }

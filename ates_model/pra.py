@@ -58,7 +58,9 @@ def windshelter(dem, cell, radius=2, prob=0.5, winddir=0, windtol=180):
     """Wind shelter index (radians, float32): the `prob` quantile of the angles
     up to the cells within `radius` (in the wind sector). Positive is
     sheltered. -9999 at the edges and where it cannot be computed."""
-    z = _as_read(dem).astype(float)
+    # The original re-reads the DEM file here, without the -100 m rule: only
+    # its no-data value (and 0) are left out below.
+    z = _as_file(dem).astype(float)
     n = 2 * radius + 1
     xa, ya = np.mgrid[0:n, 0:n]
     dist = np.sqrt((xa - radius) ** 2 + (ya - radius) ** 2) * cell
@@ -98,6 +100,11 @@ class _quiet:
 
     def __exit__(self, *exc):
         return self._w.__exit__(*exc)
+
+
+def _as_file(dem):
+    """The DEM as written to the original's GeoTIFF: float32, -9999 for no data."""
+    return np.where(np.isfinite(dem), dem, NODATA).astype(np.float32)
 
 
 def _as_read(dem):

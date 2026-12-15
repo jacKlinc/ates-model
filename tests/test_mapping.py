@@ -351,6 +351,7 @@ def test_main_parses_commands(monkeypatch, tmp_path):
 
 def test_expert_classes():
     assert external.to_class([0, 1, 2, 3, 4]).tolist() == [1, 1, 2, 3, 3]
+    assert external.to_class([-1, 0, 5]).dtype == np.uint8 and external.to_class([-1]).tolist() == [1]
 
 
 def test_grid_around_puts_each_point_in_its_pixel():

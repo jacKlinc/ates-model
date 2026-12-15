@@ -160,6 +160,16 @@ def flowpy_cases(ice: Path):
     single = np.zeros(z.shape, bool); single[4, 15] = True
     cases.append(("single_release", z, single, None, 10.0, A))
 
+    # A release whose flow splits into four exactly equal shares of 0.25
+    # (only the four straight neighbours are lower), with the flux threshold
+    # at exactly that share and at half of it: tests < against <= at the
+    # threshold, which no fuzzed input hits. Found by mutation testing.
+    i, j = np.mgrid[-7:8, -7:8]
+    z = 1000 - 15.0 * np.maximum(abs(i), abs(j)) + 40.0 * ((abs(i) == abs(j)) & (i != 0))
+    centre = np.zeros(z.shape, bool); centre[7, 7] = True
+    cases.append(("threshold_tie", z, centre, None, 10.0, {**A, "flux": 0.25}))
+    cases.append(("threshold_tie_half", z, centre, None, 10.0, {**A, "flux": 0.125}))
+
     z = parabola_channel()
     rel = np.zeros(z.shape, bool); rel[2:5, 12:28] = True
     cases.append(("parabola_channel", z, rel, None, 10.0, A))
@@ -245,6 +255,24 @@ def run_pra(PRA, dem, forest, cell, p):
     return out
 
 
+def thd_equal_to_a_cell(z, cell, p):
+    """A pra_thd equal to some cell's rounded fuzzy value, so thd == P there.
+    Uses the port's memberships, which equal the original's; the golden's
+    pra_binary shows the cells left at their value."""
+    sys.path.insert(0, str(ROOT))
+    from ates_model import pra as port
+    zr = port._as_read(z)
+    gy, gx = np.gradient(zr, cell)
+    s = port.cauchy(np.degrees(np.arctan(np.sqrt(gx ** 2 + gy ** 2))), *port._abc(port.SLOPE))
+    ws = port.cauchy(port.windshelter(z, cell, p["radius"], p["prob"], p["winddir"], p["windtol"]), *port._abc(port.WINDSHELTER))
+    f = port.forest_membership(np.where(zr > -100, 0, zr), "no_forest")
+    s, ws, f = np.round(s, 5), np.round(ws, 5), np.round(f, 5)
+    m = np.minimum(np.minimum(s, ws), f)
+    P = np.round((1 - m) * m + m * (s + ws + f) / 3, 5)
+    vals, counts = np.unique(P[(P > 0.1) & (P < 0.9)], return_counts=True)
+    return float(vals[np.argmax(counts)])  # the most common, so several cells tie
+
+
 def pra_cases(ice: Path):
     P = {"forest_type": "pcc", "radius": 2, "prob": 0.5, "winddir": 0, "windtol": 180, "pra_thd": 0.15, "sf": 3}
     N = {**P, "forest_type": "no_forest"}
@@ -271,6 +299,29 @@ def pra_cases(ice: Path):
     cases.append(("rough_wind_w45", z, None, 20.0, {**N, "winddir": 270, "windtol": 45}))
     # Sectors on each side of north, where the sector's angles pass 360.
     cases.append(("rough_wind_n30", z, None, 20.0, {**N, "winddir": 0, "windtol": 30}))
+    # Ground below -100 m: no data for slope, but the original's wind shelter
+    # still uses it (it re-reads the DEM without that rule). Found by fuzzing.
+    cases.append(("below_minus100", z - np.quantile(z, 0.3) - 100, None, 20.0, N))  # 30% below
+    # Exact boundaries the fuzzer can't hit, found by mutation testing:
+    # ground at exactly -100 m (kept by the original, both for slope and the
+    # no_forest layer) and just either side of it,
+    # on a steep plane (so the no_forest layer, not slope, decides the
+    # result there): row 20 is exactly -100 m, offset by -0.5 and +0.5 m in
+    # two bands of columns.
+    r_ = np.arange(40, dtype=float)[:, None]
+    off = np.where(np.arange(36) < 12, 0.0, np.where(np.arange(36) < 24, -0.5, 0.5))[None, :]
+    cases.append(("at_minus100", -100.0 + 15.0 * (20 - r_) + off, None, 20.0, N))
+    # a zero wind tolerance, a half-circle sector whose edges fall on grid
+    # directions, and a radius-4 sector with cells 0.43 deg inside one edge
+    # and 0.69 deg outside the other,
+    cases.append(("rough_wind_tol0", z, None, 20.0, {**N, "winddir": 0, "windtol": 0}))
+    cases.append(("rough_wind_tol90", z, None, 20.0, {**N, "winddir": 0, "windtol": 90}))
+    cases.append(("rough_wind_edge_r4", z, None, 20.0, {**N, "radius": 4, "winddir": 3, "windtol": 30}))
+    # a threshold equal to a cell's value (the original leaves such cells at
+    # their value, neither 0 nor 1),
+    cases.append(("thd_equal", z, None, 20.0, {**N, "sf": 0, "pra_thd": thd_equal_to_a_cell(z, 20.0, N)}))  # sf 0: the sieve would hide them
+    # and a DEM one wind window high: one row of results.
+    cases.append(("narrow_5x12", z[:5, :12], None, 20.0, N))
     cases.append(("rough_wind_ne60", z, None, 20.0, {**N, "winddir": 45, "windtol": 60}))
     cases.append(("rough_wind_se10", z, None, 20.0, {**N, "winddir": 135, "windtol": 10}))
     cases.append(("rough_thd03_sf0", z, None, 20.0, {**N, "pra_thd": 0.3, "sf": 0}))

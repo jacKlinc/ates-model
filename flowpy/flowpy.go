@@ -139,7 +139,7 @@ func distribute(list []cell, idx int, start *cell, p Params, cellSize float64, o
 			alphaCalc = p.Alpha + minAddedFrictionForest
 		}
 	}
-	tanAlpha := math.Tan(alphaCalc * math.Pi / 180)
+	tanAlpha := math.Tan(alphaCalc * (math.Pi / 180)) // numpy's deg2rad: x * (pi/180)
 	for k := 0; k < 9; k++ {
 		v := cl.zDelta + (cl.alt - cl.ng[k]) - dsZ[k]*cellSize*tanAlpha
 		if v < 0 {
@@ -217,7 +217,7 @@ func distribute(list []cell, idx int, start *cell, p Params, cellSize float64, o
 			}
 		}
 		cl.minDist = minD
-		cl.maxGamma = math.Atan(dh/minD) * 180 / math.Pi
+		cl.maxGamma = math.Atan(dh/minD) * (180 / math.Pi) // numpy's rad2deg: x * (180/pi)
 	}
 
 	cl.flux = math.Max(minFlux, cl.flux-detrain)

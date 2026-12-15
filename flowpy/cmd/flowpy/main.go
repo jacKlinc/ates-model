@@ -3,7 +3,8 @@
 //	flowpy -rows R -cols C -cell 30 -dem dem.f32 -release rel.u8 [-forest f.f32] -out DIR
 //
 // Inputs are row-major little-endian float32 (NaN for no data) and uint8
-// release (non-zero = release). Writes DIR/{zdelta,flux,count,zdelta_sum,fp_angle,fp_distance}.f32.
+// release (non-zero = release). Writes DIR/{zdelta,flux,count,zdelta_sum,fp_angle,fp_distance}.f32,
+// or .f64 with -f64.
 package main
 
 import (
@@ -33,6 +34,14 @@ func readF32(path string, n int) ([]float64, error) {
 		out[i] = float64(math.Float32frombits(binary.LittleEndian.Uint32(b[4*i:])))
 	}
 	return out, nil
+}
+
+func writeF64(path string, v []float64) error {
+	b := make([]byte, 8*len(v))
+	for i, x := range v {
+		binary.LittleEndian.PutUint64(b[8*i:], math.Float64bits(x))
+	}
+	return os.WriteFile(path, b, 0o644)
 }
 
 func writeF32(path string, v []float64) error {
@@ -68,6 +77,7 @@ func run(args []string, stderr io.Writer) error {
 	forest := fs.String("forest", "", "forest effect 0..1, float32 (optional)")
 	out := fs.String("out", "", "output directory")
 	workers := fs.Int("workers", 0, "goroutines (0 = all CPUs)")
+	f64 := fs.Bool("f64", false, "write float64 outputs (*.f64) instead of float32, to compare exactly")
 	p := flowpy.AutoATES
 	fs.Float64Var(&p.Alpha, "alpha", p.Alpha, "runout angle (deg)")
 	fs.IntVar(&p.Exp, "exp", p.Exp, "routing exponent")
@@ -116,7 +126,11 @@ func run(args []string, stderr io.Writer) error {
 	}
 	for name, v := range map[string][]float64{"zdelta": r.ZDelta, "flux": r.Flux, "count": r.Count,
 		"zdelta_sum": r.ZDeltaSum, "fp_angle": r.FPTravelAng, "fp_distance": r.FPDistance} {
-		if err := writeF32(filepath.Join(*out, name+".f32"), v); err != nil {
+		write, ext := writeF32, ".f32"
+		if *f64 {
+			write, ext = writeF64, ".f64"
+		}
+		if err := write(filepath.Join(*out, name+ext), v); err != nil {
 			return err
 		}
 	}

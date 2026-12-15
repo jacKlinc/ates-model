@@ -64,7 +64,9 @@ def test_output_types_and_ranges(path):
     assert out["windshelter"].dtype == np.float32
     c = out["pra_continuous"]
     assert ((c >= 0) & (c <= 100)).all()
-    assert set(np.unique(out["pra_binary"])) <= {0, 1}
+    # 0 and 1, plus the original's quirk: a cell exactly at the threshold
+    # keeps its value (thd_equal).
+    assert set(np.unique(out["pra_binary"])) <= {0, 1, int(p["pra_thd"] * 100)}
     ws = out["windshelter"][out["windshelter"] != NODATA]
     assert (np.abs(ws) <= np.pi / 2).all()
 
@@ -205,3 +207,70 @@ def test_dem_smaller_than_the_wind_window():
     assert ws.shape == (4, 4) and (ws == pra.NODATA).all()
     out = pra.pra(z, 10.0)
     assert out["pra_binary"].shape == (4, 4) and not (out["pra_binary"] == 1).any()
+
+
+def test_defaults_are_autoates():
+    z = rough_dem()
+    f = np.random.default_rng(3).uniform(0, 100, z.shape)
+    a = pra.pra(z, 20.0)
+    b = pra.pra(z, 20.0, None, forest_type="no_forest", radius=2, prob=0.5, winddir=0, windtol=180, pra_thd=0.15, sf=3)
+    for k in a:
+        np.testing.assert_array_equal(a[k], b[k], err_msg=k)
+    np.testing.assert_array_equal(pra.windshelter(z, 20.0), pra.windshelter(z, 20.0, 2, 0.5, 0, 180))
+    # The defaults matter: changing any of them changes this DEM's result.
+    for kw in ({"radius": 3}, {"winddir": 90, "windtol": 45}, {"pra_thd": 0.3}, {"sf": 10}):
+        c = pra.pra(z, 20.0, **kw)
+        assert any((c[k] != a[k]).any() for k in a), kw
+
+
+def rough_dem(n=40, seed=7):
+    from scipy.ndimage import gaussian_filter
+    return 1500 + gaussian_filter(np.random.default_rng(seed).normal(size=(n, n)), 3) * 900
+
+
+def test_dem_is_read_as_float32():
+    """The original reads a float32 GeoTIFF: heights between float32 values
+    give what their float32 rounding gives."""
+    z = rough_dem() + 1e-5 * np.random.default_rng(1).random((40, 40))  # not float32-exact
+    a, b = pra.pra(z, 20.0), pra.pra(z.astype(np.float32).astype(float), 20.0)
+    for k in a:
+        np.testing.assert_array_equal(a[k], b[k], err_msg=k)
+
+
+def test_forest_is_read_as_int16():
+    z = rough_dem()
+    pcc = np.random.default_rng(2).uniform(0, 100, z.shape)
+    for ft, f in (("pcc", pcc), ("stems", pcc * 20)):
+        a = pra.pra(z, 20.0, f, forest_type=ft)
+        b = pra.pra(z, 20.0, f.astype(np.int16), forest_type=ft)
+        for k in a:
+            np.testing.assert_array_equal(a[k], b[k], err_msg=(ft, k))
+
+
+def test_no_numpy_warnings(recwarn):
+    z = rough_dem()
+    z[5:12, 5:12] = np.nan                               # no data, wider than a window
+    z[20:23, 20:23] = -500                               # below -100 m
+    # (no-data wind shelter, -9999, overflows float32 in the Cauchy powers)
+    pra.pra(z, 20.0, np.full(z.shape, 100), forest_type="pcc")
+    assert not [w for w in recwarn if issubclass(w.category, RuntimeWarning)], [str(w.message) for w in recwarn]
+
+
+@pytest.mark.parametrize("shape", [(3, 12), (12, 3), (4, 4), (4, 12), (12, 4)])
+def test_dem_narrower_than_the_window_in_either_direction(shape):
+    z = rough_dem()[: shape[0], : shape[1]]
+    ws = pra.windshelter(z, 20.0, radius=2)
+    assert ws.shape == shape and (ws == pra.NODATA).all()
+
+
+def test_one_window_wide_gives_one_column():
+    ws = pra.windshelter(rough_dem()[:12, :5], 20.0, radius=2)
+    assert (ws[2:-2, 2] != pra.NODATA).all()
+    assert (np.delete(ws, 2, axis=1) == pra.NODATA).all()
+
+
+def test_one_window_high_gives_one_row():
+    z = rough_dem()[:5, :12]
+    ws = pra.windshelter(z, 20.0, radius=2)
+    assert (ws[2, 2:-2] != pra.NODATA).all()
+    assert (np.delete(ws, 2, axis=0) == pra.NODATA).all() and (ws[2, :2] == pra.NODATA).all()
