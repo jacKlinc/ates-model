@@ -163,7 +163,7 @@ uv run python -m ates_model.external out/final/model.pkl
 # Map tiles for ski-conditions.
 uv run python -m ates_model.mapping predict out/final out/final/web sea-to-sky:49.30,-123.60,50.60,-122.40
 # Tests.
-uv run pytest && (cd flowpy && go test ./...)
+uv run pytest --cov && (cd flowpy && go test ./...)   # fails under 80% coverage
 ```
 
 `ATES_DATA` is a folder with an `index.json` and the Avalanche Canada ATES
