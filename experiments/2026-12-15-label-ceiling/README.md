@@ -52,9 +52,9 @@ Raw: [ceiling.json](ceiling.json), [model_bands.json](model_bands.json).
 | wobble 45 m | 0.951 | 0.707 | 0.978 | 1.000 |
 | wobble 60 m | 0.935 | 0.655 | 0.948 | 1.000 |
 | wobble 90 m | 0.908 | 0.596 | 0.880 | 0.999 |
-| shift 30 m | 0.954 | 0.687 | 1.000 | 1.000 |
-| shift 60 m | 0.936 | 0.613 | 0.973 | 1.000 |
-| shift 90 m | 0.895 | 0.545 | 0.856 | 1.000 |
+| shift 30 m | 0.962 | 0.741 | 1.000 | 1.000 |
+| shift 60 m | 0.926 | 0.593 | 0.946 | 1.000 |
+| shift 90 m | 0.892 | 0.539 | 0.850 | 1.000 |
 | **Model, stage 1** | 0.793 | 0.584 | 0.766 | 0.850 |
 | **Model, two-stage** | **0.798** | 0.582 | 0.767 | 0.859 |
 | Share of pixels | | 17% | 20% | 63% |
@@ -84,8 +84,10 @@ What the two-stage model would score if it were perfect:
 - Wobble and shift model how precisely a line was drawn, not disagreement
   about the rating itself. The figures above are a ceiling on drawing
   error alone, not on all label noise.
-- 30 m shifts are whole pixels, so "shift 30 m" moves diagonal edges by
-  one pixel on each axis.
+- Shifts are along the grid's axes only: a 30 m grid can't move a map
+  diagonally by exactly 60 m. An earlier version moved diagonals by a
+  rounded amount (42 m for both 30 and 60 m). That bug was caught by
+  `tests/test_ceiling.py` and fixed before these numbers were produced.
 - Pixels with no label in the moved copy are dropped. These sit at the
   outer edges of a mapped area, where moving the map pulls in unlabelled
   ground.

@@ -98,7 +98,7 @@ Full record: [experiments/2026-12-15-label-ceiling](../../experiments/2026-12-15
 `python -m ates_model.ceiling` scores the burnt labels of all 175 areas
 against copies of themselves with the edges moved. Two kinds of move:
 
-- **shift:** the whole map moved d metres in each of 8 directions;
+- **shift:** the whole map moved d metres north, south, east and west;
 - **wobble:** a smooth random displacement field with an RMS of d metres,
   varying over about 300 m.
 
@@ -112,9 +112,9 @@ original edges. The model's row is the two-stage out-of-fold result
 | wobble 30 m | 0.967 | 0.786 | 0.996 | 1.000 |
 | wobble 60 m | 0.935 | 0.655 | 0.948 | 1.000 |
 | wobble 90 m | 0.908 | 0.596 | 0.880 | 0.999 |
-| shift 30 m | 0.954 | 0.687 | 1.000 | 1.000 |
-| shift 60 m | 0.936 | 0.613 | 0.973 | 1.000 |
-| shift 90 m | 0.895 | 0.545 | 0.856 | 1.000 |
+| shift 30 m | 0.962 | 0.741 | 1.000 | 1.000 |
+| shift 60 m | 0.926 | 0.593 | 0.946 | 1.000 |
+| shift 90 m | 0.892 | 0.539 | 0.850 | 1.000 |
 | **Model** (stage 1 / two-stage) | 0.793 / **0.798** | 0.584 / 0.582 | 0.766 / 0.767 | 0.850 / 0.859 |
 
 What it shows:

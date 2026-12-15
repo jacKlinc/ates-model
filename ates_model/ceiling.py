@@ -5,8 +5,9 @@ against copies of themselves with the edges moved, which is roughly what a
 perfect model would score against labels drawn that loosely. Two kinds of
 move:
 
-- shift: the whole label map moved d metres in one of 8 directions (an
-  offset in where the polygons were drawn or registered);
+- shift: the whole label map moved d metres north, south, east or west (an
+  offset in where the polygons were drawn or registered; d a whole number
+  of pixels, so the move is exact);
 - wobble: every edge moved by a smooth random displacement field with RMS
   d metres, varying over about `corr_m` (a hand that wanders along the edge).
 
@@ -33,7 +34,7 @@ from .grid import burn_labels, grid_for
 from .labels import load_areas
 
 BANDS = [(0, 60), (60, 150), (150, np.inf)]
-DIRECTIONS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+DIRECTIONS = [(1, 0), (0, 1), (-1, 0), (0, -1)]  # axis only: a diagonal can't move exactly d on the grid
 
 
 def edge_distance(y: np.ndarray, res: float) -> np.ndarray:
@@ -85,9 +86,7 @@ def area_confusions(area, shifts_m, wobbles_m, corr_m, seeds, stride):
     for d in shifts_m:
         px = round(d / grid.res)
         for dr, dc in DIRECTIONS:
-            # Diagonals move px pixels along each axis, so scale to keep d metres.
-            k = px if dr == 0 or dc == 0 else max(1, round(px / np.sqrt(2)))
-            add("shift", d, shifted(y, dr * k, dc * k))
+            add("shift", d, shifted(y, dr * px, dc * px))
     for d in wobbles_m:
         for s in seeds:
             rng = np.random.default_rng([area.id, s, int(d)])
