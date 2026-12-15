@@ -333,3 +333,29 @@ func TestInputsUnchanged(t *testing.T) {
 		}
 	}
 }
+
+func TestRunRejectsBadInput(t *testing.T) {
+	dem := make([]float64, 12)
+	rel := make([]bool, 12)
+	ok := &Grid{Rows: 3, Cols: 4, CellSize: 10, DEM: dem}
+	for _, tc := range []struct {
+		name string
+		g    *Grid
+		rel  []bool
+		p    Params
+	}{
+		{"zero rows", &Grid{Rows: 0, Cols: 4, CellSize: 10, DEM: dem}, rel, AutoATES},
+		{"DEM too short", &Grid{Rows: 4, Cols: 4, CellSize: 10, DEM: dem}, make([]bool, 16), AutoATES},
+		{"release too short", ok, rel[:11], AutoATES},
+		{"forest too short", &Grid{Rows: 3, Cols: 4, CellSize: 10, DEM: dem, Forest: make([]float64, 5)}, rel, AutoATES},
+		{"zero cell size", &Grid{Rows: 3, Cols: 4, DEM: dem}, rel, AutoATES},
+		{"negative exponent", ok, rel, Params{Alpha: 25, Exp: -1, FluxThreshold: 3e-4, MaxZDelta: 270}},
+	} {
+		if _, err := Run(tc.g, tc.rel, tc.p, 1); err == nil {
+			t.Errorf("%s: no error", tc.name)
+		}
+	}
+	if _, err := Run(ok, rel, AutoATES, 1); err != nil {
+		t.Fatalf("valid input: %v", err)
+	}
+}

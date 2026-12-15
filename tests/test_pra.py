@@ -187,3 +187,21 @@ def test_higher_threshold_never_adds_release():
     lo = run(dem, cell, default(sf=0))["pra_binary"]
     hi = run(dem, cell, default(sf=0, pra_thd=0.3))["pra_binary"]
     assert (hi <= lo).all()
+
+
+def test_pra_rejects_what_the_original_cannot_run():
+    z = np.full((12, 12), 1000.0)
+    for ft in ("bav", "sen2cc", "nonsense"):
+        with pytest.raises(ValueError, match="pcc, stems and no_forest"):
+            pra.pra(z, 10.0, np.zeros_like(z), forest_type=ft)
+    for ft in ("pcc", "stems"):
+        with pytest.raises(ValueError, match="needs a forest layer"):
+            pra.pra(z, 10.0, None, forest_type=ft)
+
+
+def test_dem_smaller_than_the_wind_window():
+    z = np.arange(16, dtype=float).reshape(4, 4) * 30 + 1000  # 4x4, window is 5x5
+    ws = pra.windshelter(z, 10.0, radius=2)
+    assert ws.shape == (4, 4) and (ws == pra.NODATA).all()
+    out = pra.pra(z, 10.0)
+    assert out["pra_binary"].shape == (4, 4) and not (out["pra_binary"] == 1).any()

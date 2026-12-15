@@ -10,7 +10,7 @@ writes what they return:
 
 Run with the baselines venv (GDAL, rasterio), from the repo root:
 
-    baselines/.venv/bin/python -I tests/oracle/make_goldens.py [~/repos/ice-autoATES]
+    baselines/.venv/bin/python -I tests/oracle/make_goldens.py [~/repos/ice-autoATES] [--only=pra|flowpy]
 
 The fixtures are small so the original (slow) code finishes in minutes.
 Every fixture is deterministic: rerunning gives identical files.
@@ -269,6 +269,10 @@ def pra_cases(ice: Path):
     cases.append(("rough_pcc", z, cover, 20.0, P))
     cases.append(("rough_radius3_prob03", z, None, 20.0, {**N, "radius": 3, "prob": 0.3}))
     cases.append(("rough_wind_w45", z, None, 20.0, {**N, "winddir": 270, "windtol": 45}))
+    # Sectors on each side of north, where the sector's angles pass 360.
+    cases.append(("rough_wind_n30", z, None, 20.0, {**N, "winddir": 0, "windtol": 30}))
+    cases.append(("rough_wind_ne60", z, None, 20.0, {**N, "winddir": 45, "windtol": 60}))
+    cases.append(("rough_wind_se10", z, None, 20.0, {**N, "winddir": 135, "windtol": 10}))
     cases.append(("rough_thd03_sf0", z, None, 20.0, {**N, "pra_thd": 0.3, "sf": 0}))
     cases.append(("rough_sf10", z, None, 20.0, {**N, "sf": 10}))
     stems = np.clip(gaussian_filter(np.random.default_rng(5).normal(size=z.shape), 3) * 900 + 200, 0, 3000).round()
@@ -287,13 +291,17 @@ def pra_cases(ice: Path):
 
 
 def main():
-    ice = Path(sys.argv[1] if len(sys.argv) > 1 else "~/repos/ice-autoATES").expanduser()
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    only = {a[7:] for a in sys.argv[1:] if a.startswith("--only=")}  # --only=pra or --only=flowpy
+    ice = Path(args[0] if args else "~/repos/ice-autoATES").expanduser()
     fc = load_flowpy(ice)
-    for name, dem, rel, forest, cell, p in flowpy_cases(ice):
+    for name, dem, rel, forest, cell, p in (flowpy_cases(ice) if not only or "flowpy" in only else []):
         dem, forest = f32(dem), f32(forest)
         res = run_flowpy(fc, dem, rel, forest, cell, p)
         write_flowpy_case(name, dem, rel, forest, cell, p, res)
         print(f"flowpy {name}: {int(rel.sum())} release cells, {int(np.sum(res['count']))} visits", file=sys.stderr)
+    if only and "pra" not in only:
+        return
     PRA = load_pra(ice)
     (OUT / "pra").mkdir(parents=True, exist_ok=True)
     for name, dem, forest, cell, p in pra_cases(ice):

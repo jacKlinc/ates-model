@@ -99,17 +99,27 @@ On held-out Avalanche Canada terrain:
 
 ### Flow-Py and PRA ports
 
-AutoATES v2's slow parts, ported so they can run over whole regions:
+AutoATES v2's slow parts, ported so they can run over whole regions. Both
+give exactly the original's output, quirks included.
 
-- `flowpy/`: Flow-Py's avalanche runout routing in **Go**, about **200×
-  faster per core** than the Python. A 20 km map chunk with 214k release
-  cells takes a minute on 8 cores.
-- `ates_model/pra.py`: AutoATES's potential release areas in **numpy**.
+| | Original | Port | Speed-up | Test coverage |
+|---|---|---|---|---|
+| Flow-Py runout, 22 test cases | 5.3 min | Go: 1.7 s on 1 core, 0.53 s on 8 | **186x**, 608x | 99.5% |
+| PRA, 1000 x 1000 DEM | 113 s | numpy: 47 s | 2.4x | 98% |
 
-Both match the original code exactly, quirks included, on 35 golden cases
-produced by the original. Property tests check that results combine across
-release sets and don't change with height shifts, rotation or worker count.
-See [tests/golden](tests/golden/README.md).
+- `flowpy/`: Flow-Py's avalanche runout routing in **Go**. A 20 km map chunk
+  with 214,000 release cells takes a minute on 8 cores. The original would
+  take about 6 hours.
+- `ates_model/pra.py`: AutoATES's potential release areas in **numpy**. Most
+  of its time goes on one quantile; that's the next speed-up.
+
+How they're tested:
+- **Golden cases:** 38 cases (22 for Flow-Py, 16 for PRA), computed by the
+  original code: [tests/golden](tests/golden/README.md).
+- **Property tests:** results combine across release sets, and don't change
+  with a height shift, a rotation or the worker count.
+- **Benchmarks:** every timed run is checked against the original too:
+  [tests/oracle/BENCHMARKS.md](tests/oracle/BENCHMARKS.md).
 
 ## How it's tested
 
