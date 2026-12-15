@@ -93,6 +93,8 @@ Open questions:
 
 ### Label ceiling (2026-12-15)
 
+Full record: [experiments/2026-12-15-label-ceiling](../../experiments/2026-12-15-label-ceiling/README.md).
+
 `python -m ates_model.ceiling` scores the burnt labels of all 175 areas
 against copies of themselves with the edges moved. Two kinds of move:
 
