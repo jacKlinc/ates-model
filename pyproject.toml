@@ -34,3 +34,6 @@ do_not_mutate = ["ates_model/__init__.py", "ates_model/__main__.py", "ates_model
 tests_dir = ["tests/"]
 also_copy = ["tests/golden/", "flowpy/testdata/"]
 pytest_add_cli_args = ["-x", "-q", "-p", "no:cacheprovider"]
+mutate_only_covered_lines = true
+timeout_constant = 30
+timeout_multiplier = 3

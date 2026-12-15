@@ -116,12 +116,15 @@ shelter): Go's maths library rounds the last bit differently from numpy's.
   of its time goes on one quantile; that's the next speed-up.
 
 How they're tested:
-- **Golden cases:** 39 cases (22 for Flow-Py, 17 for PRA), computed by the
+- **Golden cases:** 47 cases (24 for Flow-Py, 23 for PRA), computed by the
   original code: [tests/golden](tests/golden/README.md).
 - **Property tests:** results combine across release sets, and don't change
   with a height shift, a rotation or the worker count.
 - **Benchmarks:** every timed run is checked against the original too:
   [tests/oracle/BENCHMARKS.md](tests/oracle/BENCHMARKS.md).
+- **Fuzzing and mutation testing:** random terrain against the original,
+  Go's native fuzzer, and mutants of both ports. They found one PRA bug:
+  [tests/oracle/FUZZING.md](tests/oracle/FUZZING.md).
 
 ## How it's tested
 
