@@ -100,7 +100,9 @@ On held-out Avalanche Canada terrain:
 ### Flow-Py and PRA ports
 
 AutoATES v2's slow parts, ported so they can run over whole regions. Both
-give exactly the original's output, quirks included.
+give the original's output, quirks included. Release areas and visit counts
+match exactly. Other values match to within 1e-9 (Flow-Py) or 1e-5 (wind
+shelter): Go's maths library rounds the last bit differently from numpy's.
 
 | | Original | Port | Speed-up | Test coverage |
 |---|---|---|---|---|
@@ -114,7 +116,7 @@ give exactly the original's output, quirks included.
   of its time goes on one quantile; that's the next speed-up.
 
 How they're tested:
-- **Golden cases:** 38 cases (22 for Flow-Py, 16 for PRA), computed by the
+- **Golden cases:** 39 cases (22 for Flow-Py, 17 for PRA), computed by the
   original code: [tests/golden](tests/golden/README.md).
 - **Property tests:** results combine across release sets, and don't change
   with a height shift, a rotation or the worker count.

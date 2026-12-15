@@ -25,3 +25,12 @@ module-root = ""
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.mutmut]
+# uv run --with mutmut mutmut run; results with mutmut results / mutmut show <name>
+paths_to_mutate = ["ates_model/"]
+# The ports, prediction, map building and the expert test; not the rest.
+do_not_mutate = ["ates_model/__init__.py", "ates_model/__main__.py", "ates_model/calibrate.py", "ates_model/dataset.py", "ates_model/drainage.py", "ates_model/evaluate.py", "ates_model/features.py", "ates_model/folds.py", "ates_model/grid.py", "ates_model/labels.py", "ates_model/models.py", "ates_model/smooth.py", "ates_model/stack.py"]
+tests_dir = ["tests/"]
+also_copy = ["tests/golden/", "flowpy/testdata/"]
+pytest_add_cli_args = ["-x", "-q", "-p", "no:cacheprovider"]

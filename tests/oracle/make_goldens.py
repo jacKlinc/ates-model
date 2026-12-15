@@ -160,6 +160,16 @@ def flowpy_cases(ice: Path):
     single = np.zeros(z.shape, bool); single[4, 15] = True
     cases.append(("single_release", z, single, None, 10.0, A))
 
+    # A release whose flow splits into four exactly equal shares of 0.25
+    # (only the four straight neighbours are lower), with the flux threshold
+    # at exactly that share and at half of it: tests < against <= at the
+    # threshold, which no fuzzed input hits. Found by mutation testing.
+    i, j = np.mgrid[-7:8, -7:8]
+    z = 1000 - 15.0 * np.maximum(abs(i), abs(j)) + 40.0 * ((abs(i) == abs(j)) & (i != 0))
+    centre = np.zeros(z.shape, bool); centre[7, 7] = True
+    cases.append(("threshold_tie", z, centre, None, 10.0, {**A, "flux": 0.25}))
+    cases.append(("threshold_tie_half", z, centre, None, 10.0, {**A, "flux": 0.125}))
+
     z = parabola_channel()
     rel = np.zeros(z.shape, bool); rel[2:5, 12:28] = True
     cases.append(("parabola_channel", z, rel, None, 10.0, A))
@@ -271,6 +281,9 @@ def pra_cases(ice: Path):
     cases.append(("rough_wind_w45", z, None, 20.0, {**N, "winddir": 270, "windtol": 45}))
     # Sectors on each side of north, where the sector's angles pass 360.
     cases.append(("rough_wind_n30", z, None, 20.0, {**N, "winddir": 0, "windtol": 30}))
+    # Ground below -100 m: no data for slope, but the original's wind shelter
+    # still uses it (it re-reads the DEM without that rule). Found by fuzzing.
+    cases.append(("below_minus100", z - np.quantile(z, 0.3) - 100, None, 20.0, N))  # 30% below
     cases.append(("rough_wind_ne60", z, None, 20.0, {**N, "winddir": 45, "windtol": 60}))
     cases.append(("rough_wind_se10", z, None, 20.0, {**N, "winddir": 135, "windtol": 10}))
     cases.append(("rough_thd03_sf0", z, None, 20.0, {**N, "pra_thd": 0.3, "sf": 0}))

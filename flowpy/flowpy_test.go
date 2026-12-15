@@ -212,25 +212,32 @@ func TestReleaseUnion(t *testing.T) {
 			}
 			all := run(t, c.grid, c.release, c.params, 0)
 			ra, rb := run(t, c.grid, a, c.params, 0), run(t, c.grid, b, c.params, 0)
-			comb := map[string][]float64{}
-			for key, va := range outputs(ra) {
-				vb := outputs(rb)[key]
-				out := make([]float64, n)
-				for i := range out {
-					switch key {
-					case "count", "zdelta_sum":
-						out[i] = va[i] + vb[i]
-					case "fp_distance":
-						out[i] = math.Min(va[i], vb[i])
-					default:
-						out[i] = math.Max(va[i], vb[i])
-					}
-				}
-				comb[key] = out
-			}
+			comb := combine(ra, rb)
 			compare(t, c.name, c.grid.Rows, c.grid.Cols, outputs(all), comb)
 		})
 	}
+}
+
+// combine merges two runs as Run merges release cells: max, sum, min.
+func combine(ra, rb Result) map[string][]float64 {
+	comb := map[string][]float64{}
+	ob := outputs(rb)
+	for key, va := range outputs(ra) {
+		vb := ob[key]
+		out := make([]float64, len(va))
+		for i := range out {
+			switch key {
+			case "count", "zdelta_sum":
+				out[i] = va[i] + vb[i]
+			case "fp_distance":
+				out[i] = math.Min(va[i], vb[i])
+			default:
+				out[i] = math.Max(va[i], vb[i])
+			}
+		}
+		comb[key] = out
+	}
+	return comb
 }
 
 // TestNoRelease: nothing released, nothing reached.
@@ -254,39 +261,47 @@ func TestNoRelease(t *testing.T) {
 func TestInvariants(t *testing.T) {
 	for _, c := range loadGoldens(t) {
 		t.Run(c.name, func(t *testing.T) {
-			g := c.grid
-			r := run(t, g, c.release, c.params, 0)
-			for i := 0; i < g.Rows*g.Cols; i++ {
-				row, col := i/g.Cols, i%g.Cols
-				reached := r.Count[i] > 0
-				if r.ZDelta[i] < 0 || r.ZDelta[i] > c.params.MaxZDelta {
-					t.Fatalf("zdelta %v outside [0, %v] at %d,%d", r.ZDelta[i], c.params.MaxZDelta, row, col)
-				}
-				if r.FPTravelAng[i] < 0 || r.FPTravelAng[i] > 90 {
-					t.Fatalf("travel angle %v outside [0, 90] at %d,%d", r.FPTravelAng[i], row, col)
-				}
-				if r.Flux[i] < 0 || math.IsNaN(r.Flux[i]) || math.IsInf(r.Flux[i], 0) {
-					t.Fatalf("flux %v at %d,%d", r.Flux[i], row, col)
-				}
-				if r.Count[i] != math.Trunc(r.Count[i]) || r.Count[i] < 0 {
-					t.Fatalf("count %v at %d,%d", r.Count[i], row, col)
-				}
-				if r.ZDeltaSum[i] < r.ZDelta[i]-1e-9 {
-					t.Fatalf("zdelta_sum %v < zdelta %v at %d,%d", r.ZDeltaSum[i], r.ZDelta[i], row, col)
-				}
-				if !reached && (r.ZDelta[i] != 0 || r.Flux[i] != 0 || r.FPDistance[i] != 10002) {
-					t.Fatalf("unreached cell %d,%d has output", row, col)
-				}
-				// Flow-Py never enters a cell at the edge or next to no data.
-				if reached && !valid(g, row, col) {
-					t.Fatalf("reached cell %d,%d at the edge or next to no data", row, col)
-				}
-				// A release cell with a valid neighbourhood is its own path's start.
-				if c.release[i] && valid(g, row, col) && (r.FPDistance[i] != 0 || r.Count[i] < 1) {
-					t.Fatalf("release cell %d,%d: distance %v, count %v", row, col, r.FPDistance[i], r.Count[i])
-				}
-			}
+			checkInvariants(t, c.grid, c.release, c.params, run(t, c.grid, c.release, c.params, 0))
 		})
+	}
+}
+
+func checkInvariants(t *testing.T, g *Grid, release []bool, p Params, r Result) {
+	t.Helper()
+	for i := 0; i < g.Rows*g.Cols; i++ {
+		row, col := i/g.Cols, i%g.Cols
+		reached := r.Count[i] > 0
+		if r.ZDelta[i] < 0 || r.ZDelta[i] > p.MaxZDelta {
+			t.Fatalf("zdelta %v outside [0, %v] at %d,%d", r.ZDelta[i], p.MaxZDelta, row, col)
+		}
+		if r.FPTravelAng[i] < 0 || r.FPTravelAng[i] > 90 || math.IsNaN(r.FPTravelAng[i]) {
+			t.Fatalf("travel angle %v outside [0, 90] at %d,%d", r.FPTravelAng[i], row, col)
+		}
+		// Flux can pass 1 a little: Flow-Py floors each share at the minimum
+		// flux, which adds mass (the original does too; found by fuzzing).
+		if r.Flux[i] < 0 || math.IsNaN(r.Flux[i]) || math.IsInf(r.Flux[i], 0) {
+			t.Fatalf("flux %v at %d,%d", r.Flux[i], row, col)
+		}
+		if r.Count[i] != math.Trunc(r.Count[i]) || r.Count[i] < 0 {
+			t.Fatalf("count %v at %d,%d", r.Count[i], row, col)
+		}
+		if r.ZDeltaSum[i] < r.ZDelta[i]-1e-9 || math.IsNaN(r.ZDeltaSum[i]) {
+			t.Fatalf("zdelta_sum %v < zdelta %v at %d,%d", r.ZDeltaSum[i], r.ZDelta[i], row, col)
+		}
+		if r.FPDistance[i] < 0 || math.IsNaN(r.FPDistance[i]) || (!reached && r.FPDistance[i] != 10002) {
+			t.Fatalf("distance %v at %d,%d", r.FPDistance[i], row, col)
+		}
+		if !reached && (r.ZDelta[i] != 0 || r.Flux[i] != 0 || r.ZDeltaSum[i] != 0) {
+			t.Fatalf("unreached cell %d,%d has output", row, col)
+		}
+		// Flow-Py never enters a cell at the edge or next to no data.
+		if reached && !valid(g, row, col) {
+			t.Fatalf("reached cell %d,%d at the edge or next to no data", row, col)
+		}
+		// A release cell with a valid neighbourhood is its own path's start.
+		if release[i] && valid(g, row, col) && (r.FPDistance[i] != 0 || r.Count[i] < 1) {
+			t.Fatalf("release cell %d,%d: distance %v, count %v", row, col, r.FPDistance[i], r.Count[i])
+		}
 	}
 }
 
@@ -350,12 +365,29 @@ func TestRunRejectsBadInput(t *testing.T) {
 		{"forest too short", &Grid{Rows: 3, Cols: 4, CellSize: 10, DEM: dem, Forest: make([]float64, 5)}, rel, AutoATES},
 		{"zero cell size", &Grid{Rows: 3, Cols: 4, DEM: dem}, rel, AutoATES},
 		{"negative exponent", ok, rel, Params{Alpha: 25, Exp: -1, FluxThreshold: 3e-4, MaxZDelta: 270}},
+		{"zero rows, empty grid", &Grid{Rows: 0, Cols: 4, CellSize: 10}, nil, AutoATES},
+		{"zero cols, empty grid", &Grid{Rows: 4, Cols: 0, CellSize: 10}, nil, AutoATES},
+		{"negative cell size", &Grid{Rows: 3, Cols: 4, CellSize: -10, DEM: dem}, rel, AutoATES},
 	} {
 		if _, err := Run(tc.g, tc.rel, tc.p, 1); err == nil {
 			t.Errorf("%s: no error", tc.name)
 		}
 	}
-	if _, err := Run(ok, rel, AutoATES, 1); err != nil {
-		t.Fatalf("valid input: %v", err)
+	// The smallest grids and exponent 0 (uniform routing) are valid.
+	for _, g := range []*Grid{ok, {Rows: 1, Cols: 1, CellSize: 10, DEM: []float64{1000}},
+		{Rows: 1, Cols: 5, CellSize: 10, DEM: make([]float64, 5)}, {Rows: 5, Cols: 1, CellSize: 10, DEM: make([]float64, 5)}} {
+		all := make([]bool, g.Rows*g.Cols)
+		for i := range all {
+			all[i] = true
+		}
+		r, err := Run(g, all, Params{Alpha: 25, Exp: 0, FluxThreshold: 3e-4, MaxZDelta: 270}, 1)
+		if err != nil {
+			t.Fatalf("%dx%d: %v", g.Rows, g.Cols, err)
+		}
+		for i, c := range r.Count {
+			if c != 0 && (g.Rows < 3 || g.Cols < 3) { // no cell has a full neighbourhood
+				t.Fatalf("%dx%d: count %v at %d", g.Rows, g.Cols, c, i)
+			}
+		}
 	}
 }
