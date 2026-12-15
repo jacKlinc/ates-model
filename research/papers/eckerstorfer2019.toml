@@ -1,0 +1,21 @@
+key = "eckerstorfer2019"
+title = "Near-Real Time Automatic Snow Avalanche Activity Monitoring System Using Sentinel-1 SAR Data in Norway"
+authors = ["Eckerstorfer, Markus", "Vickers, Hannah", "Malnes, Eirik", "Grahn, Jakob"]
+year = 2019
+venue = "Remote Sensing"
+doi = "10.3390/rs11232863"
+url = "https://doi.org/10.3390/rs11232863"
+verified = true  # metadata from Crossref by DOI
+tags = ["avalanche-detection", "remote-sensing", "validation", "norway"]
+summary = "Sentinel-1 avalanche debris detection, the basis for independent labels in ADR 0001 point 4."
+findings = [
+  "A near-real-time system outputs avalanche polygons about 10 minutes after Sentinel-1 data arrive.",
+  "Average probability of detection 67.2% with a false alarm rate of 45.9% against manual detection; variable because snow changes the radar signal.",
+  "77.3% of field-observed avalanches were detectable by hand; the algorithm was strongest on medium to large wet snow avalanches.",
+]
+findings_source = "abstract"
+used_in = ["docs/adr/0001-labels-are-the-ceiling.md"]
+abstract = "Knowledge of the spatio-temporal occurrence of avalanche activity is critical for avalanche forecasting. We present a near-real time automatic avalanche monitoring system that outputs detected avalanche polygons within roughly 10 min after Sentinel-1 SAR data are download. Our avalanche detection algorithm has an average probability of detection (POD) of 67.2% with a false alarm rate (FAR) averaging 45.9, with a maximum POD of over 85% and a minimum FAR of 24.9% compared to manual detection of avalanches. The high variability in performance stems from the dynamic nature of snow in the Sentinel-1 data. After tuning parameters of the detection algorithm, we processed five years of Sentinel-1 images acquired over a 150 × 100 km large area in Northern Norway, with the best setup. Compared to a dataset of field-observed avalanches, 77.3% were manually detectable. Using these manual detections as benchmark, the avalanche detection algorithm achieved an accuracy of 79% with high POD in cases of medium to large wet snow avalanches. For the first time, we present a dataset of spatio-temporal avalanche activity over several winters from a large region. Currently, the Norwegian Avalanche Warning Service is using our processing system for pre-operational use in three regions in Norway."
+fulltext = "fulltext/eckerstorfer2019.md"
+fulltext_license = "https://creativecommons.org/licenses/by/4.0/"
+fulltext_source = "publisher"

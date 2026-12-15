@@ -220,3 +220,58 @@ def test_gbm_always_returns_three_classes():
     p = m.fit(X, y).predict_proba({"slope": np.array([5.0, 55.0], np.float32)})
     assert p.shape == (2, 3) and np.allclose(p[:, 1], 0) and np.allclose(p.sum(1), 1)
     assert m.predict({"slope": np.array([5.0, 55.0], np.float32)}).tolist() == [1, 3]
+
+
+# --- research store -------------------------------------------------------
+
+def test_research_store_is_valid():
+    from ates_model import papers
+    assert papers.check() == []
+
+
+def test_research_index_is_current():
+    from ates_model import papers
+    assert (papers.ROOT / "INDEX.md").read_text() == papers.index(), "run: python -m ates_model.papers index"
+
+
+def test_research_check_catches_bad_tags_and_links(tmp_path):
+    from ates_model import papers
+    (tmp_path / "papers").mkdir()
+    (tmp_path / "tags.toml").write_text('[tags]\nates = "x"\n')
+    (tmp_path / "papers" / "a2020.toml").write_text(
+        'key = "a2020"\ntitle = "T"\nauthors = ["A, B"]\nyear = 2020\ntags = ["ates", "nope"]\nsummary = "s"\n'
+        '\n[[links]]\nto = "missing"\nrel = "likes"\n')
+    problems = papers.check(tmp_path)
+    assert any("unknown tag 'nope'" in p for p in problems)
+    assert any("unknown paper 'missing'" in p for p in problems)
+    assert any("unknown relation 'likes'" in p for p in problems)
+
+
+def test_research_text_licence_routing(tmp_path):
+    from ates_model import papers
+    assert papers.text_path("k", "https://creativecommons.org/licenses/by/4.0/", tmp_path).parent.name == "fulltext"
+    assert papers.text_path("k", "http://arxiv.org/licenses/nonexclusive-distrib/1.0/", tmp_path).parent.name == "fulltext-private"
+    assert papers.text_path("k", "", tmp_path).parent.name == "fulltext-private"
+
+
+def test_research_clean_marks_headings_and_drops_noise():
+    from ates_model import papers
+    raw = ("Header\n\n2\n\n2.1\n\nInput data\n\nThe DEM is con-\nverted here.\n\nHeader\n\n"
+           "3 Results\n\nHeader\n\nHeader\n\n1 Dept of Geography, SFU, Canada\n")
+    out = papers.clean(raw)
+    assert "## 2.1 Input data" in out and "## 3 Results" in out
+    assert "converted here." in out and "Header" not in out
+    assert "## 1 Dept" not in out
+
+
+def test_research_private_text_is_ignored_by_git():
+    import subprocess
+    r = subprocess.run(["git", "check-ignore", "-q", "research/fulltext-private/x.md"], cwd=__import__("pathlib").Path(__file__).parent.parent)
+    assert r.returncode == 0
+
+
+def test_research_fetch_tells_arxiv_from_doi():
+    from ates_model import papers
+    assert papers.ARXIV.match("2603.06382").group(1) == "2603.06382"
+    assert papers.ARXIV.match("arXiv:2304.07213v3").group(1) == "2304.07213"
+    assert papers.ARXIV.match("10.5194/nhess-24-947-2024") is None

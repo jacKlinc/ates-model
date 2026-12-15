@@ -1,0 +1,21 @@
+key = "statham2025"
+title = "The Avalanche Terrain Exposure Scale (ATES) v.2"
+authors = ["Statham, Grant", "Campbell, Cam"]
+year = 2025
+venue = "Natural Hazards and Earth System Sciences"
+doi = "10.5194/nhess-25-1113-2025"
+url = "https://doi.org/10.5194/nhess-25-1113-2025"
+verified = true  # metadata from Crossref by DOI
+tags = ["ates"]
+summary = "The reference definition of ATES v.2, the classes this model predicts."
+findings = [
+  "ATES v.2 merges the earlier technical and communication models into one method.",
+  "Expands from three classes to five: adds Class 0 (non-avalanche terrain) and Class 4 (extreme terrain).",
+  "Removes glaciation as an input parameter; covers manual and GIS-based assessment.",
+]
+findings_source = "abstract"
+used_in = ["docs/adr/0001-labels-are-the-ceiling.md"]
+abstract = "The Avalanche Terrain Exposure Scale (ATES) is a classification system that communicates avalanche terrain severity to different target audiences. ATES is a static terrain rating method that is independent of avalanche hazard, so the ratings do not change with the weather and snow conditions. The system was originally introduced in Canada in 2004 as a risk management tool for public avalanche safety programs and uses two synonymous methods: one for terrain assessment and another for public communication. The ATES method applies technical specifications for assessing avalanche terrain to determine ratings, and it is paired with communication models to convey those terrain ratings to different user groups. ATES ratings are found in guidebooks and route descriptions or are displayed spatially as zones on a map, and they have been widely applied to public safety programs and workplace avalanche safety plans. This paper introduces ATES v.2, a revised and updated system that merges the two previous ATES models into a single method that (1) expands the original version from three levels to five by including Class 0 (Non-avalanche terrain) and Class 4 (Extreme terrain), (2) removes glaciation as an input parameter, and (3) introduces a communication model for waterfall ice climbing. The ATES technical specifications are reviewed in detail, along with guidance on their application by field-based practitioners and desktop-based Geographic Information System (GIS) users. The use of both manual and automated ATES assessment methods is discussed, along with methods for presenting ATES ratings to the target audience. This paper addresses a gap in the literature with respect to avalanche terrain classification for backcountry travel. After 20 years of use in different jurisdictions and countries, the ATES method has not yet been published in a peer-reviewed journal. This publication seeks to correct that and establish a baseline reference for ATES upon which future terrain-based products and research can build."
+fulltext = "fulltext/statham2025.md"
+fulltext_license = "https://creativecommons.org/licenses/by/4.0/"
+fulltext_source = "publisher"
