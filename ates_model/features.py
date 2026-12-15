@@ -86,8 +86,9 @@ def overhead(z, res, release, recv, order):
             np.where(best > 0, length, 0).reshape(z.shape).astype(np.float32))
 
 
-def compute(dtm, dsm, res, flow=None, landcover=None):
-    """dict of feature name -> float32 array on the grid. NaN where dtm is."""
+def compute(dtm, dsm, res, flow=None, landcover=None, extra=None):
+    """dict of feature name -> float32 array on the grid. NaN where dtm is.
+    extra: more feature arrays computed elsewhere (dataset.EXTRAS), added as they are."""
     bad = ~np.isfinite(dtm)
     z = _fill(dtm)
     canopy = np.clip(_fill(dsm) - z, 0, 60) if dsm is not None else np.zeros_like(z)
@@ -160,6 +161,8 @@ def compute(dtm, dsm, res, flow=None, landcover=None):
     f["path_len"] = plen
     acc = drainage.accumulation(recv, order).reshape(z.shape)
     f["flow_acc"] = np.log1p(acc).astype(np.float32)
+    for k, v in (extra or {}).items():
+        f[k] = np.asarray(v, np.float32).copy()
     for k in f:
         f[k][bad] = np.nan
     return f

@@ -8,6 +8,7 @@ but rows.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -26,8 +27,29 @@ BLOCK_AREA_M2 = 2e6
 BLOCK_STRIDE = 100_000
 
 
-def area_layers(area: Area, work: Path):
-    """grid, labels, features and blocks for one area."""
+# Optional feature groups, by name: function(z filled, canopy height, res, cache path) -> features.
+def _runout(z, canopy, res, out):
+    from . import runout
+    return runout.cached(z, canopy, res, out, workers=int(os.environ.get("FLOWPY_WORKERS", 0)))
+
+
+EXTRAS = {"runout": _runout}
+
+
+def extra_features(extras, dtm, dsm, res, work: Path, area_id) -> dict:
+    """The named EXTRAS groups' features for one grid, each cached under work/<name>/."""
+    if not extras:
+        return {}
+    z = features._fill(dtm)
+    canopy = np.clip(features._fill(dsm) - z, 0, 60)
+    out = {}
+    for name in extras:
+        out.update(EXTRAS[name](z, canopy, res, work / name / f"{area_id}.npz"))
+    return out
+
+
+def area_layers(area: Area, work: Path, extras: tuple = ()):
+    """grid, labels, features and blocks for one area, with the named EXTRAS groups."""
     grid = grid_for(area)
     dtm = fetch_mrdem(grid, "dtm", work / "dtm" / f"{area.id}.tif")
     dsm = fetch_mrdem(grid, "dsm", work / "dsm" / f"{area.id}.tif")
@@ -35,14 +57,15 @@ def area_layers(area: Area, work: Path):
     z = np.where(np.isfinite(dtm), dtm, np.nanmin(dtm))
     fl = drainage.flow(z)
     lc = fetch_landcover(grid, work / "landcover" / f"{area.id}.tif")
-    feats = features.compute(dtm, dsm, grid.res, flow=fl, landcover=lc)
+    extra = extra_features(extras, dtm, dsm, grid.res, work, area.id)
+    feats = features.compute(dtm, dsm, grid.res, flow=fl, landcover=lc, extra=extra)
     blocks = drainage.basins(z, grid.res, BLOCK_AREA_M2, flow_=fl)
     blocks[~np.isfinite(dtm)] = -1
     return grid, y, feats, blocks, dtm
 
 
-def build_area(area: Area, work: Path, stride: int) -> dict:
-    grid, y, feats, blocks, z = area_layers(area, work)
+def build_area(area: Area, work: Path, stride: int, extras: tuple = ()) -> dict:
+    grid, y, feats, blocks, z = area_layers(area, work, extras)
     ok = (y > 0) & ~np.isnan(z) & (blocks >= 0)
     for f in feats.values():
         ok &= np.isfinite(f)
@@ -85,13 +108,13 @@ def prediction_points(n: int = 20000, seed: int = 0) -> np.ndarray:
     return np.column_stack([x, y])
 
 
-def build(data: Path, work: Path, out: Path, stride: int = 2, workers: int = 6) -> None:
+def build(data: Path, work: Path, out: Path, stride: int = 2, workers: int = 6, extras: tuple = ()) -> None:
     areas = load_areas(data)
     print(f"{len(areas)} areas with zones", file=sys.stderr)
     parts, failed = [], []
     t0 = time.time()
     with ProcessPoolExecutor(workers) as ex:
-        futs = {ex.submit(build_area, a, work, stride): a for a in areas}
+        futs = {ex.submit(build_area, a, work, stride, tuple(extras)): a for a in areas}
         for i, fut in enumerate(as_completed(futs), 1):
             a = futs[fut]
             try:
@@ -106,5 +129,5 @@ def build(data: Path, work: Path, out: Path, stride: int = 2, workers: int = 6) 
     names = {a.id: {"name": a.name, "region": a.region} for a in areas}
     out.with_suffix(".json").write_text(json.dumps(
         {"areas": names, "failed": failed, "stride": stride, "block_area_m2": BLOCK_AREA_M2,
-         "features": sorted(k[2:] for k in table if k.startswith("f_")), "dem": MRDEM_CREDIT, "landcover": WORLDCOVER_CREDIT}, indent=1))
+         "features": sorted(k[2:] for k in table if k.startswith("f_")), "dem": MRDEM_CREDIT, "landcover": WORLDCOVER_CREDIT, "extras": list(extras)}, indent=1))
     print(f"{table['y'].size} pixels from {len(parts)} areas; {len(failed)} failed", file=sys.stderr)

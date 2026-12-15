@@ -60,3 +60,23 @@ def test_prediction_points_fill_the_regions():
         inside |= (lat >= s) & (lat <= n) & (lon >= w) & (lon <= e)
     assert p.shape == (2000, 2) and inside.all()
     assert np.array_equal(p, dataset.prediction_points(n=2000, seed=1))
+
+
+def test_extras_are_added_cached_per_group_and_recorded(built, monkeypatch, tmp_path):
+    root, data, _ = built
+    seen = []
+
+    def group(z, canopy, res, out):
+        seen.append(out)
+        assert not np.isnan(z).any() and (canopy >= 0).all()
+        return {"x_one": np.ones(z.shape, np.float32)}
+
+    monkeypatch.setitem(dataset.EXTRAS, "fake", group)
+    with pytest.MonkeyPatch.context() as mp:
+        patch_world(mp)
+        out = tmp_path / "t.npz"
+        dataset.build(data, root / "cache", out, stride=4, workers=1, extras=("fake",))
+    d = np.load(out)
+    assert (d["f_x_one"] == 1).all()
+    assert json.loads(out.with_suffix(".json").read_text())["extras"] == ["fake"]
+    assert {p.parent.name for p in seen} == {"fake"} and {p.stem for p in seen} == {"1", "2", "3"}

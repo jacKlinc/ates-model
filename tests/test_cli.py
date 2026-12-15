@@ -63,10 +63,12 @@ def test_autoates_predictions_fold_classes(built, tmp_path):
 
 def test_main_dispatches(monkeypatch, tmp_path):
     calls = {}
-    monkeypatch.setattr(cli.dataset, "build", lambda *a: calls.setdefault("build", a))
-    monkeypatch.setattr(cli, "evaluate", lambda *a: calls.setdefault("evaluate", a))
+    monkeypatch.setattr(cli.dataset, "build", lambda *a: calls.__setitem__("build", a))
+    monkeypatch.setattr(cli, "evaluate", lambda *a: calls.__setitem__("evaluate", a))
     cli.main(["build", "--data", str(tmp_path), "--out", str(tmp_path / "t.npz"), "--stride", "3", "--workers", "2"])
-    assert calls["build"] == (tmp_path, Path("data/cache"), tmp_path / "t.npz", 3, 2)
+    assert calls["build"] == (tmp_path, Path("data/cache"), tmp_path / "t.npz", 3, 2, ())
+    cli.main(["build", "--data", str(tmp_path), "--extras", "runout"])
+    assert calls["build"][5] == ("runout",)
     cli.main(["evaluate", "--dataset", str(tmp_path / "t.npz"), "-k", "4", "--folds", "areas", "--no-cross",
               "--models", "gbm", "--autoates"])
     a = calls["evaluate"]
