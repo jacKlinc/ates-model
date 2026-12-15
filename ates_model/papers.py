@@ -139,23 +139,50 @@ def _q(s: str) -> str:
     return json.dumps(s, ensure_ascii=False)  # a valid TOML basic string
 
 
-def fetch(doi: str, key: str, root: Path = ROOT) -> Path:
-    """Write papers/<key>.toml from Crossref's record for doi, with tags and summary to fill in.
-    Refuses to overwrite: hand-written fields would be lost."""
-    path = root / "papers" / f"{key}.toml"
-    if path.exists():
-        raise SystemExit(f"{path} exists; edit it by hand")
+ARXIV = re.compile(r"^(?:arxiv:)?(\d{4}\.\d{4,5})(v\d+)?$", re.I)
+
+
+def _arxiv(arxiv_id: str) -> dict:
+    """title, authors, year, venue, doi, url, abstract from the arXiv API."""
+    import xml.etree.ElementTree as ET
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    url = "https://export.arxiv.org/api/query?id_list=" + arxiv_id
+    req = urllib.request.Request(url, headers={"User-Agent": "ates-model-papers/0.1"})
+    e = ET.fromstring(urllib.request.urlopen(req, timeout=30).read()).find("a:entry", ns)
+    if e is None or e.find("a:title", ns) is None:
+        raise SystemExit(f"arXiv has no {arxiv_id}")
+    names = [a.findtext("a:name", "", ns).strip() for a in e.findall("a:author", ns)]
+    authors = [f"{n.rsplit(' ', 1)[-1]}, {n.rsplit(' ', 1)[0]}" if " " in n else n for n in names]
+    return {"title": _clean(e.findtext("a:title", "", ns)), "authors": authors,
+            "year": int(e.findtext("a:published", "", ns)[:4]), "venue": "arXiv preprint",
+            "doi": f"10.48550/arXiv.{arxiv_id}", "url": f"https://arxiv.org/abs/{arxiv_id}",
+            "abstract": _clean(e.findtext("a:summary", "", ns)), "source": "arXiv API"}
+
+
+def _crossref(doi: str) -> dict:
     url = "https://api.crossref.org/works/" + urllib.parse.quote(doi)
     req = urllib.request.Request(url, headers={"User-Agent": "ates-model-papers/0.1"})
     m = json.load(urllib.request.urlopen(req, timeout=30))["message"]
-    authors = [f"{a.get('family', '')}, {a.get('given', '')}".strip(", ") for a in m.get("author", [])]
-    year = (m.get("published") or m.get("issued"))["date-parts"][0][0]
-    body = [f"key = {_q(key)}", f"title = {_q(_clean(m['title'][0]))}",
-            "authors = [" + ", ".join(_q(a) for a in authors) + "]", f"year = {year}",
-            f"venue = {_q((m.get('container-title') or [''])[0])}", f"doi = {_q(m['DOI'])}",
-            f"url = {_q('https://doi.org/' + m['DOI'])}", "verified = true  # metadata from Crossref by DOI",
+    return {"title": _clean(m["title"][0]),
+            "authors": [f"{a.get('family', '')}, {a.get('given', '')}".strip(", ") for a in m.get("author", [])],
+            "year": (m.get("published") or m.get("issued"))["date-parts"][0][0],
+            "venue": (m.get("container-title") or [""])[0], "doi": m["DOI"], "url": "https://doi.org/" + m["DOI"],
+            "abstract": _clean(m.get("abstract", "")), "source": "Crossref by DOI"}
+
+
+def fetch(ref: str, key: str, root: Path = ROOT) -> Path:
+    """Write papers/<key>.toml from Crossref (a DOI) or arXiv (an id such as 2603.06382),
+    with tags and summary to fill in. Refuses to overwrite: hand-written fields would be lost."""
+    path = root / "papers" / f"{key}.toml"
+    if path.exists():
+        raise SystemExit(f"{path} exists; edit it by hand")
+    m = _arxiv(ARXIV.match(ref).group(1)) if ARXIV.match(ref) else _crossref(ref)
+    body = [f"key = {_q(key)}", f"title = {_q(m['title'])}",
+            "authors = [" + ", ".join(_q(a) for a in m["authors"]) + "]", f"year = {m['year']}",
+            f"venue = {_q(m['venue'])}", f"doi = {_q(m['doi'])}", f"url = {_q(m['url'])}",
+            f"verified = true  # metadata from {m['source']}",
             "tags = []", 'summary = ""', "findings = []", "used_in = []",
-            f"abstract = {_q(_clean(m.get('abstract', '')))}", ""]
+            f"abstract = {_q(m['abstract'])}", ""]
     path.write_text("\n".join(body))
     return path
 
@@ -251,6 +278,7 @@ def sections(key: str, root: Path = ROOT) -> list[tuple[int, str]]:
     return [(i, ln[3:]) for i, ln in enumerate(p.read_text().splitlines(), 1) if ln.startswith("## ")]
 
 
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -261,8 +289,8 @@ def main(argv=None):
     sh.add_argument("--abstract", action="store_true")
     lk = sub.add_parser("links", help="papers linked to or from key")
     lk.add_argument("key")
-    fe = sub.add_parser("fetch", help="new paper file from a DOI")
-    fe.add_argument("doi")
+    fe = sub.add_parser("fetch", help="new paper file from a DOI or an arXiv id")
+    fe.add_argument("doi", help="a DOI, or an arXiv id such as 2603.06382")
     fe.add_argument("key")
     tx = sub.add_parser("text", help="extract a paper's full text from a local PDF")
     tx.add_argument("key")

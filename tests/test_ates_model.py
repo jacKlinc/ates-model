@@ -268,3 +268,10 @@ def test_research_private_text_is_ignored_by_git():
     import subprocess
     r = subprocess.run(["git", "check-ignore", "-q", "research/fulltext-private/x.md"], cwd=__import__("pathlib").Path(__file__).parent.parent)
     assert r.returncode == 0
+
+
+def test_research_fetch_tells_arxiv_from_doi():
+    from ates_model import papers
+    assert papers.ARXIV.match("2603.06382").group(1) == "2603.06382"
+    assert papers.ARXIV.match("arXiv:2304.07213v3").group(1) == "2304.07213"
+    assert papers.ARXIV.match("10.5194/nhess-24-947-2024") is None

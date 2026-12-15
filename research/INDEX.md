@@ -5,6 +5,7 @@ Read this first; open a paper's file only for its findings or abstract.
 
 | Key | Year | Paper | Tags | Why it matters here | Full text |
 |---|---|---|---|---|---|
+| `brandt2026` | 2026 | Brandt et al. (2026): CHMv2: Improvements in Global Canopy Height Mapping using DINOv3 | canopy-height, forest, remote-sensing, machine-learning | Meta's CHMv2, a newer 1 m global canopy height map that keeps canopy edges and gaps: the strongest candidate for ADR 0002. | yes |
 | `statham2025` | 2025 | Statham and Campbell (2025): The Avalanche Terrain Exposure Scale (ATES) v.2 | ates | The reference definition of ATES v.2, the classes this model predicts. | yes |
 | `linnenbrink2024` | 2024 | Linnenbrink et al. (2024): kNNDM CV: k -fold nearest-neighbour distance matching cross-validation for map accuracy estimation | spatial-cv, machine-learning | kNNDM, the fold assignment behind this model's headline score. | yes |
 | `sykes2024` | 2024 | Sykes et al. (2024): Automated Avalanche Terrain Exposure Scale (ATES) mapping – local validation and optimization in western Canada | ates, autoates, validation, expert-agreement, dem, canada | The expert maps for Bow Summit and Connaught Creek used as this model's test set; AutoATES localized against them. | yes |
@@ -26,22 +27,24 @@ Read this first; open a paper's file only for its findings or abstract.
 - **autoates** (automated ATES mapping (AutoATES and its parts)): `larsen2020`, `sykes2024`, `toft2024`
 - **release-area** (potential release area (PRA) models): `buhler2018`, `larsen2020`, `sykes2022`, `toft2024`, `veitinger2016`
 - **runout** (runout and path routing (Flow-Py, alpha angle)): `damboise2022`, `larsen2020`, `toft2024`
-- **forest** (forest and canopy as an avalanche factor): `lang2023`, `larsen2020`, `sykes2022`, `toft2024`, `tolan2024`
-- **canopy-height** (canopy height maps and products): `lang2023`, `tolan2024`
+- **forest** (forest and canopy as an avalanche factor): `brandt2026`, `lang2023`, `larsen2020`, `sykes2022`, `toft2024`, `tolan2024`
+- **canopy-height** (canopy height maps and products): `brandt2026`, `lang2023`, `tolan2024`
 - **dem** (elevation models and the effect of their resolution or type): `buhler2018`, `sykes2022`, `sykes2024`, `veitinger2016`
 - **validation** (scoring a map against expert or observed reference data): `buhler2018`, `eckerstorfer2019`, `larsen2020`, `sykes2022`, `sykes2024`, `toft2024`
 - **expert-agreement** (how well experts or annotators agree with each other): `hafner2022`, `sykes2024`
 - **spatial-cv** (cross-validation and accuracy estimates for spatial models): `linnenbrink2024`, `meyer2021`
 - **applicability** (where a spatial model can be trusted (area of applicability)): `meyer2021`
-- **remote-sensing** (satellite or aerial imagery as input): `eckerstorfer2019`, `hafner2022`, `lang2023`, `sykes2022`, `tolan2024`
+- **remote-sensing** (satellite or aerial imagery as input): `brandt2026`, `eckerstorfer2019`, `hafner2022`, `lang2023`, `sykes2022`, `tolan2024`
 - **avalanche-detection** (mapping avalanches that happened, from imagery): `eckerstorfer2019`, `hafner2022`
-- **machine-learning** (learned models): `hafner2022`, `lang2023`, `linnenbrink2024`, `meyer2021`, `tolan2024`
+- **machine-learning** (learned models): `brandt2026`, `hafner2022`, `lang2023`, `linnenbrink2024`, `meyer2021`, `tolan2024`
 - **canada** (study area in Canada): `sykes2022`, `sykes2024`, `toft2024`
 - **norway** (study area in Norway): `eckerstorfer2019`, `larsen2020`
 - **switzerland** (study area in Switzerland): `buhler2018`, `hafner2022`, `veitinger2016`
 
 ## Links
 
+- `brandt2026` supersedes `tolan2024`: v2 of the same Meta canopy height map
+- `brandt2026` compares `lang2023`
 - `buhler2018` compares `veitinger2016`: among the algorithms validated
 - `hafner2022` compares `eckerstorfer2019`: optical rather than radar detection
 - `larsen2020` uses-method `veitinger2016`: PRA

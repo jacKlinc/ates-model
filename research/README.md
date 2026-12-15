@@ -62,7 +62,8 @@ downloads; download it in a browser and run `text`).
 ## Adding a paper
 
 ```bash
-uv run python -m ates_model.papers fetch 10.5194/nhess-24-947-2024 sykes2024
+uv run python -m ates_model.papers fetch 10.5194/nhess-24-947-2024 sykes2024   # a DOI (Crossref)
+uv run python -m ates_model.papers fetch 2603.06382 brandt2026                  # or an arXiv id
 # fill in tags, summary, findings, used_in, links
 uv run python -m ates_model.papers check && uv run python -m ates_model.papers index
 ```
