@@ -12,3 +12,4 @@ mutants/
 
 # Full texts we may not redistribute (see ates_model/papers.py)
 research/fulltext-private/
+flowpy/bin/
