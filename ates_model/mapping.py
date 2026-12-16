@@ -114,19 +114,25 @@ def predict(model_dir: Path, dest: Path, boxes: dict, work: Path, workers: int) 
             print(f"  {name}: {i}/{len(grids)} chunks ({msg}), {time.time() - t:.0f} s", file=sys.stderr)
         if workers > 1:
             ex.shutdown()
-        vrt, rgba = model_dir / f"{name}.vrt", model_dir / f"{name}-rgba.tif"
-        colours = model_dir / "colours.txt"
-        colours.write_text(COLOURS)
-        subprocess.run(["gdalbuildvrt", "-q", "-overwrite", "-srcnodata", "0", "-vrtnodata", "0", str(vrt),
-                        *sorted(map(str, cdir.glob("*.tif")))], check=True)
-        subprocess.run(["gdaldem", "color-relief", "-q", "-alpha", "-nearest_color_entry", "-co", "COMPRESS=DEFLATE",
-                        str(vrt), str(colours), str(rgba)], check=True)
-        subprocess.run(["gdal2tiles.py", "-q", "--xyz", "-z", ZOOMS, "-r", "near", "-w", "none",
-                        "--processes", str(workers), str(rgba), str(tiles_tmp / name)], check=True)
+        tile_chunks(cdir, model_dir, name, COLOURS, tiles_tmp / name, workers)
     dest.mkdir(parents=True, exist_ok=True)
     for name in boxes:
         shutil.copytree(tiles_tmp / name, dest, dirs_exist_ok=True)
     print(f"tiles in {dest}", file=sys.stderr)
+
+
+def tile_chunks(cdir: Path, out_dir: Path, name: str, colours: str, tiles: Path, workers: int, zooms: str = None) -> None:
+    """XYZ tiles at `tiles` from the class GeoTIFFs in cdir, coloured by a
+    gdaldem colour table (class R G B A per line; 0 is no data)."""
+    vrt, rgba = out_dir / f"{name}.vrt", out_dir / f"{name}-rgba.tif"
+    table = out_dir / f"{name}-colours.txt"
+    table.write_text(colours)
+    subprocess.run(["gdalbuildvrt", "-q", "-overwrite", "-srcnodata", "0", "-vrtnodata", "0", str(vrt),
+                    *sorted(map(str, cdir.glob("*.tif")))], check=True)
+    subprocess.run(["gdaldem", "color-relief", "-q", "-alpha", "-nearest_color_entry", "-co", "COMPRESS=DEFLATE",
+                    str(vrt), str(table), str(rgba)], check=True)
+    subprocess.run(["gdal2tiles.py", "-q", "--xyz", "-z", zooms or ZOOMS, "-r", "near", "-w", "none",
+                    "--processes", str(workers), str(rgba), str(tiles)], check=True)
 
 
 def main(argv=None):

@@ -99,6 +99,11 @@ On held-out Avalanche Canada terrain:
 
 ### Flow-Py and PRA ports
 
+`ates_model.runout_map` runs both over whole regions, with AutoATES v2.0's
+settings, for ski-conditions' runout layer: release areas, and the ground
+Flow-Py paths reach below them. About a minute per 15 km chunk. Like
+AutoATES, it applies no forest friction, so runout runs through trees.
+
 AutoATES v2's slow parts, ported so they can run over whole regions. Both
 give the original's output, quirks included. Release areas and visit counts
 match exactly. Other values match to within 1e-9 (Flow-Py) or 1e-5 (wind
@@ -162,6 +167,8 @@ uv run python -m ates_model.mapping train out/final
 uv run python -m ates_model.external out/final/model.pkl
 # Map tiles for ski-conditions.
 uv run python -m ates_model.mapping predict out/final out/final/web sea-to-sky:49.30,-123.60,50.60,-122.40
+# Release area and runout tiles (AutoATES PRA and Flow-Py), from the map's cached elevation.
+uv run python -m ates_model.runout_map out/runout out/runout/web sea-to-sky:49.30,-123.60,50.60,-122.40
 # Tests.
 uv run pytest --cov && (cd flowpy && go test ./...)   # fails under 80% coverage
 ```
