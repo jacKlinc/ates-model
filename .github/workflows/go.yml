@@ -1,0 +1,30 @@
+name: go
+
+# Only when the Flow-Py port changes.
+on:
+  pull_request:
+    paths:
+      - "flowpy/**"
+      - ".github/workflows/go.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: flowpy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: flowpy/go.mod
+          cache: false  # no dependencies, so no go.sum to key a cache on
+      - run: go test ./...
