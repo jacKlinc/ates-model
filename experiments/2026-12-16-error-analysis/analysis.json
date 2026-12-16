@@ -1,0 +1,698 @@
+{
+ "pixels": 3630845,
+ "macro_f1": 0.7954,
+ "bands": {
+  "0-60 m": {
+   "share_of_pixels": 0.1716,
+   "share_of_errors": 0.3789,
+   "error_rate": 0.4059,
+   "f1": 0.5898,
+   "confusion_rows_label_cols_pred": [
+    [
+     89277,
+     80245,
+     1513
+    ],
+    [
+     52794,
+     192699,
+     51559
+    ],
+    [
+     1876,
+     64953,
+     88244
+    ]
+   ]
+  },
+  "60-150 m": {
+   "share_of_pixels": 0.2029,
+   "share_of_errors": 0.2547,
+   "error_rate": 0.2309,
+   "f1": 0.7753,
+   "confusion_rows_label_cols_pred": [
+    [
+     184907,
+     62046,
+     401
+    ],
+    [
+     33475,
+     233784,
+     32501
+    ],
+    [
+     939,
+     40688,
+     147847
+    ]
+   ]
+  },
+  "over 150 m": {
+   "share_of_pixels": 0.6255,
+   "share_of_errors": 0.3663,
+   "error_rate": 0.1077,
+   "f1": 0.8506,
+   "confusion_rows_label_cols_pred": [
+    [
+     1389470,
+     80807,
+     556
+    ],
+    [
+     80816,
+     312395,
+     29197
+    ],
+    [
+     2029,
+     51132,
+     324695
+    ]
+   ]
+  }
+ },
+ "interior_error_pairs": {
+  "challenging -> simple": 0.3305,
+  "simple -> challenging": 0.3304,
+  "complex -> challenging": 0.2091,
+  "challenging -> complex": 0.1194,
+  "complex -> simple": 0.0083,
+  "simple -> complex": 0.0023
+ },
+ "interior_confident_wrong": {
+  "share_of_interior_errors_with_p_over_0.7": 0.4878,
+  "share_of_interior_correct_with_p_over_0.7": 0.8984
+ },
+ "interior_by_terrain": {
+  "slope_deg": [
+   {
+    "bin": "0-10",
+    "share": 0.4309,
+    "error": 0.0461,
+    "label_mix": [
+     0.931,
+     0.062,
+     0.007
+    ]
+   },
+   {
+    "bin": "10-20",
+    "share": 0.2798,
+    "error": 0.1306,
+    "label_mix": [
+     0.723,
+     0.227,
+     0.05
+    ]
+   },
+   {
+    "bin": "20-25",
+    "share": 0.082,
+    "error": 0.2375,
+    "label_mix": [
+     0.352,
+     0.455,
+     0.193
+    ]
+   },
+   {
+    "bin": "25-30",
+    "share": 0.0689,
+    "error": 0.2201,
+    "label_mix": [
+     0.159,
+     0.446,
+     0.395
+    ]
+   },
+   {
+    "bin": "30-35",
+    "share": 0.0605,
+    "error": 0.1672,
+    "label_mix": [
+     0.059,
+     0.311,
+     0.629
+    ]
+   },
+   {
+    "bin": "35-40",
+    "share": 0.0405,
+    "error": 0.1159,
+    "label_mix": [
+     0.02,
+     0.169,
+     0.81
+    ]
+   },
+   {
+    "bin": "40-45",
+    "share": 0.0202,
+    "error": 0.0653,
+    "label_mix": [
+     0.005,
+     0.074,
+     0.921
+    ]
+   },
+   {
+    "bin": "45-90",
+    "share": 0.0172,
+    "error": 0.0294,
+    "label_mix": [
+     0.001,
+     0.027,
+     0.973
+    ]
+   }
+  ],
+  "slope_mean_450_deg": [
+   {
+    "bin": "0-10",
+    "share": 0.4009,
+    "error": 0.0284,
+    "label_mix": [
+     0.972,
+     0.028,
+     0.0
+    ]
+   },
+   {
+    "bin": "10-15",
+    "share": 0.19,
+    "error": 0.0899,
+    "label_mix": [
+     0.847,
+     0.148,
+     0.005
+    ]
+   },
+   {
+    "bin": "15-20",
+    "share": 0.1227,
+    "error": 0.2126,
+    "label_mix": [
+     0.563,
+     0.401,
+     0.036
+    ]
+   },
+   {
+    "bin": "20-25",
+    "share": 0.0899,
+    "error": 0.3083,
+    "label_mix": [
+     0.243,
+     0.578,
+     0.179
+    ]
+   },
+   {
+    "bin": "25-30",
+    "share": 0.0789,
+    "error": 0.1985,
+    "label_mix": [
+     0.065,
+     0.407,
+     0.527
+    ]
+   },
+   {
+    "bin": "30-35",
+    "share": 0.0666,
+    "error": 0.1084,
+    "label_mix": [
+     0.013,
+     0.176,
+     0.81
+    ]
+   },
+   {
+    "bin": "35-90",
+    "share": 0.0511,
+    "error": 0.0493,
+    "label_mix": [
+     0.001,
+     0.034,
+     0.964
+    ]
+   }
+  ],
+  "trees_share_210": [
+   {
+    "bin": "0-0.1",
+    "share": 0.3135,
+    "error": 0.1076,
+    "label_mix": [
+     0.423,
+     0.215,
+     0.362
+    ]
+   },
+   {
+    "bin": "0.1-0.3",
+    "share": 0.0679,
+    "error": 0.0908,
+    "label_mix": [
+     0.652,
+     0.149,
+     0.199
+    ]
+   },
+   {
+    "bin": "0.3-0.5",
+    "share": 0.0599,
+    "error": 0.0879,
+    "label_mix": [
+     0.71,
+     0.147,
+     0.143
+    ]
+   },
+   {
+    "bin": "0.5-0.7",
+    "share": 0.0672,
+    "error": 0.0887,
+    "label_mix": [
+     0.728,
+     0.157,
+     0.115
+    ]
+   },
+   {
+    "bin": "0.7-0.9",
+    "share": 0.0975,
+    "error": 0.0996,
+    "label_mix": [
+     0.726,
+     0.184,
+     0.09
+    ]
+   },
+   {
+    "bin": "0.9-1.01",
+    "share": 0.3939,
+    "error": 0.1188,
+    "label_mix": [
+     0.783,
+     0.18,
+     0.036
+    ]
+   }
+  ],
+  "canopy_h_m": [
+   {
+    "bin": "0-1",
+    "share": 0.4015,
+    "error": 0.1021,
+    "label_mix": [
+     0.546,
+     0.199,
+     0.256
+    ]
+   },
+   {
+    "bin": "1-5",
+    "share": 0.2035,
+    "error": 0.0883,
+    "label_mix": [
+     0.64,
+     0.16,
+     0.2
+    ]
+   },
+   {
+    "bin": "5-10",
+    "share": 0.1858,
+    "error": 0.1085,
+    "label_mix": [
+     0.764,
+     0.169,
+     0.067
+    ]
+   },
+   {
+    "bin": "10-15",
+    "share": 0.1467,
+    "error": 0.1229,
+    "label_mix": [
+     0.774,
+     0.181,
+     0.045
+    ]
+   },
+   {
+    "bin": "15-20",
+    "share": 0.0524,
+    "error": 0.1676,
+    "label_mix": [
+     0.695,
+     0.249,
+     0.056
+    ]
+   },
+   {
+    "bin": "20-60",
+    "share": 0.0102,
+    "error": 0.1713,
+    "label_mix": [
+     0.632,
+     0.277,
+     0.092
+    ]
+   }
+  ],
+  "m_above_treeline": [
+   {
+    "bin": "-3000--300",
+    "share": 0.1461,
+    "error": 0.1535,
+    "label_mix": [
+     0.727,
+     0.213,
+     0.061
+    ]
+   },
+   {
+    "bin": "-300--100",
+    "share": 0.2144,
+    "error": 0.0976,
+    "label_mix": [
+     0.785,
+     0.151,
+     0.064
+    ]
+   },
+   {
+    "bin": "-100-0",
+    "share": 0.1592,
+    "error": 0.0909,
+    "label_mix": [
+     0.772,
+     0.152,
+     0.076
+    ]
+   },
+   {
+    "bin": "0-100",
+    "share": 0.1539,
+    "error": 0.1015,
+    "label_mix": [
+     0.711,
+     0.187,
+     0.102
+    ]
+   },
+   {
+    "bin": "100-300",
+    "share": 0.1868,
+    "error": 0.1048,
+    "label_mix": [
+     0.582,
+     0.201,
+     0.216
+    ]
+   },
+   {
+    "bin": "300-3000",
+    "share": 0.1398,
+    "error": 0.1049,
+    "label_mix": [
+     0.23,
+     0.229,
+     0.541
+    ]
+   }
+  ],
+  "release_frac_450": [
+   {
+    "bin": "0-0.01",
+    "share": 0.743,
+    "error": 0.0884,
+    "label_mix": [
+     0.848,
+     0.143,
+     0.01
+    ]
+   },
+   {
+    "bin": "0.01-0.05",
+    "share": 0.0457,
+    "error": 0.2449,
+    "label_mix": [
+     0.242,
+     0.638,
+     0.12
+    ]
+   },
+   {
+    "bin": "0.05-0.15",
+    "share": 0.045,
+    "error": 0.2742,
+    "label_mix": [
+     0.108,
+     0.621,
+     0.27
+    ]
+   },
+   {
+    "bin": "0.15-0.3",
+    "share": 0.0377,
+    "error": 0.2816,
+    "label_mix": [
+     0.04,
+     0.385,
+     0.575
+    ]
+   },
+   {
+    "bin": "0.3-1.01",
+    "share": 0.1286,
+    "error": 0.0608,
+    "label_mix": [
+     0.003,
+     0.066,
+     0.932
+    ]
+   }
+  ],
+  "alpha_deg": [
+   {
+    "bin": "0-15",
+    "share": 0.8335,
+    "error": 0.1018,
+    "label_mix": [
+     0.76,
+     0.172,
+     0.068
+    ]
+   },
+   {
+    "bin": "15-20",
+    "share": 0.0117,
+    "error": 0.1943,
+    "label_mix": [
+     0.511,
+     0.429,
+     0.06
+    ]
+   },
+   {
+    "bin": "20-25",
+    "share": 0.0198,
+    "error": 0.2329,
+    "label_mix": [
+     0.242,
+     0.537,
+     0.22
+    ]
+   },
+   {
+    "bin": "25-30",
+    "share": 0.0364,
+    "error": 0.196,
+    "label_mix": [
+     0.065,
+     0.406,
+     0.529
+    ]
+   },
+   {
+    "bin": "30-35",
+    "share": 0.0462,
+    "error": 0.1356,
+    "label_mix": [
+     0.018,
+     0.207,
+     0.774
+    ]
+   },
+   {
+    "bin": "35-90",
+    "share": 0.0523,
+    "error": 0.0489,
+    "label_mix": [
+     0.003,
+     0.051,
+     0.946
+    ]
+   }
+  ],
+  "relief_1500_m": [
+   {
+    "bin": "0-300",
+    "share": 0.7589,
+    "error": 0.0804,
+    "label_mix": [
+     0.776,
+     0.129,
+     0.094
+    ]
+   },
+   {
+    "bin": "300-500",
+    "share": 0.1917,
+    "error": 0.1931,
+    "label_mix": [
+     0.281,
+     0.386,
+     0.333
+    ]
+   },
+   {
+    "bin": "500-700",
+    "share": 0.0422,
+    "error": 0.2017,
+    "label_mix": [
+     0.105,
+     0.305,
+     0.589
+    ]
+   },
+   {
+    "bin": "700-900",
+    "share": 0.0062,
+    "error": 0.1648,
+    "label_mix": [
+     0.025,
+     0.137,
+     0.838
+    ]
+   },
+   {
+    "bin": "900-3000",
+    "share": 0.0011,
+    "error": 0.0737,
+    "label_mix": [
+     0.004,
+     0.006,
+     0.99
+    ]
+   }
+  ],
+  "tpi_450_m": [
+   {
+    "bin": "-500--50",
+    "share": 0.002,
+    "error": 0.0834,
+    "label_mix": [
+     0.009,
+     0.144,
+     0.847
+    ]
+   },
+   {
+    "bin": "-50--15",
+    "share": 0.0757,
+    "error": 0.1841,
+    "label_mix": [
+     0.252,
+     0.306,
+     0.442
+    ]
+   },
+   {
+    "bin": "-15-15",
+    "share": 0.83,
+    "error": 0.0957,
+    "label_mix": [
+     0.73,
+     0.168,
+     0.102
+    ]
+   },
+   {
+    "bin": "15-50",
+    "share": 0.0804,
+    "error": 0.1674,
+    "label_mix": [
+     0.276,
+     0.284,
+     0.441
+    ]
+   },
+   {
+    "bin": "50-500",
+    "share": 0.0118,
+    "error": 0.0589,
+    "label_mix": [
+     0.005,
+     0.056,
+     0.939
+    ]
+   }
+  ]
+ },
+ "interior_by_region": {
+  "sea-to-sky": {
+   "share": 0.0964,
+   "error": 0.1605
+  },
+  "east-columbias": {
+   "share": 0.0077,
+   "error": 0.1815
+  },
+  "elsewhere": {
+   "share": 0.8959,
+   "error": 0.1014
+  }
+ },
+ "areas": {
+  "n": 175,
+  "accuracy_quantiles_10_25_50_75_90": [
+   0.624,
+   0.707,
+   0.779,
+   0.838,
+   0.896
+  ],
+  "share_of_interior_errors_in_worst_10pct_areas": 0.5671,
+  "share_of_interior_errors_in_worst_25pct_areas": 0.7812,
+  "share_of_interior_pixels_in_worst_25pct_areas": 0.5667,
+  "interior_signed_bias_quantiles_10_50_90": [
+   -0.116,
+   0.015,
+   0.22
+  ],
+  "interior_errors_in_direction_of_area_bias": 0.7729
+ },
+ "oracle_per_area_weights": {
+  "macro_f1": 0.8189,
+  "interior_f1": 0.8829,
+  "note": "upper bound: weights fitted on each area's own labels"
+ },
+ "label_consistency_interior": {
+  "note": "share of a pixel's 25 nearest neighbours in feature space (other areas only) that carry the same label",
+  "correct_pixels_mean": 0.884,
+  "wrong_pixels_mean": 0.329,
+  "wrong_pixels_with_agreement_below_0.3": 0.488,
+  "wrong_pixels_with_agreement_over_0.5": 0.229
+ },
+ "mid_slope_terrain": {
+  "share_of_interior_pixels": 0.2915,
+  "share_of_interior_errors": 0.6451,
+  "error_rate": 0.2383,
+  "f1": 0.7634
+ }
+}
