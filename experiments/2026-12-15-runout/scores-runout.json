@@ -1,0 +1,57 @@
+{
+ "dataset": "data/dataset-runout.npz",
+ "features": 71,
+ "untuned": {
+  "all": 0.7936,
+  "0-60 m": 0.5843,
+  "60-150 m": 0.767,
+  "over 150 m": 0.8501,
+  "sea-to-sky": 0.747,
+  "east-columbias": 0.7212,
+  "elsewhere": 0.793,
+  "recall": {
+   "simple": 0.8596,
+   "challenging": 0.7243,
+   "complex": 0.8118
+  },
+  "complex_rated_lower": 0.1882
+ },
+ "tuned": {
+  "all": 0.7959,
+  "0-60 m": 0.5908,
+  "60-150 m": 0.7765,
+  "over 150 m": 0.8511,
+  "sea-to-sky": 0.7615,
+  "east-columbias": 0.7399,
+  "elsewhere": 0.7935,
+  "recall": {
+   "simple": 0.8827,
+   "challenging": 0.7232,
+   "complex": 0.7774
+  },
+  "complex_rated_lower": 0.2226
+ },
+ "weights": {
+  "0": [
+   0.85,
+   0.65
+  ],
+  "1": [
+   0.7,
+   0.55
+  ],
+  "2": [
+   0.75,
+   0.55
+  ],
+  "3": [
+   0.75,
+   0.55
+  ],
+  "4": [
+   0.7,
+   0.5
+  ]
+ },
+ "seconds": 612
+}
