@@ -1,6 +1,6 @@
 # ADR 0002: Take canopy from an open canopy height map, not MRDEM DSM minus DTM
 
-- **Status:** Proposed
+- **Status:** Rejected, 2026-12-15. CHMv2 added or replacing the canopy left macro F1 within 0.001 of the baseline ([experiment](../../experiments/2026-12-15-canopy/README.md)).
 - **Date:** 2026-12-15
 
 ## Context
@@ -61,6 +61,21 @@ The grid stays at 30 m. The 1 m map's value is the detail **inside** each
 4. **Adopt if** macro F1 improves by at least 0.01 on the folds, or
    Connaught improves without the folds getting worse. Watch the
    "complex rated lower" rate too: it must not rise.
+
+## Result (2026-12-15)
+
+Run with **CHMv2** (Brandt et al. 2026), the successor to the Meta map named
+above: it is more accurate against lidar and keeps canopy edges and gaps.
+The ETH map wasn't tested: its download links have moved.
+
+| Tuned macro F1, one-stage | All | 0–60 m from an edge | Complex rated lower |
+|---|---|---|---|
+| Baseline (MRDEM DSM − DTM) | 0.7954 | 0.590 | 22.4% |
+| CHMv2 features added | 0.7964 | 0.590 | 22.0% |
+| CHMv2 replacing the canopy | 0.7954 | 0.588 | 22.3% |
+
+Neither variant meets the adoption bar, so the canopy stays MRDEM DSM − DTM.
+Full record: [experiments/2026-12-15-canopy](../../experiments/2026-12-15-canopy/README.md).
 
 ## Risks
 
