@@ -1,0 +1,16 @@
+{
+ "baseline_tuned": 0.7954,
+ "baseline_tuned_interior": 0.8506,
+ "neighbours_3": {
+  "all": 0.7918,
+  "interior": 0.8474
+ },
+ "neighbours_5": {
+  "all": 0.793,
+  "interior": 0.8477
+ },
+ "neighbours_10": {
+  "all": 0.7942,
+  "interior": 0.8484
+ }
+}
