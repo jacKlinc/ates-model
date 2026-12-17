@@ -1,0 +1,76 @@
+{
+ "folds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "pixels": 3630845,
+ "gbm": {
+  "untuned": {
+   "all": 0.7931,
+   "0-60 m": 0.5836,
+   "60-150 m": 0.7657,
+   "over 150 m": 0.8498,
+   "sea-to-sky": 0.7445,
+   "east-columbias": 0.7102,
+   "elsewhere": 0.7927,
+   "complex_rated_lower": 0.1874
+  },
+  "tuned": {
+   "all": 0.7954,
+   "0-60 m": 0.5898,
+   "60-150 m": 0.7753,
+   "over 150 m": 0.8506,
+   "sea-to-sky": 0.7598,
+   "east-columbias": 0.7309,
+   "elsewhere": 0.7931,
+   "complex_rated_lower": 0.2237
+  }
+ },
+ "unet": {
+  "untuned": {
+   "all": 0.789,
+   "0-60 m": 0.585,
+   "60-150 m": 0.7631,
+   "over 150 m": 0.8468,
+   "sea-to-sky": 0.7407,
+   "east-columbias": 0.6959,
+   "elsewhere": 0.7892,
+   "complex_rated_lower": 0.1794
+  },
+  "tuned": {
+   "all": 0.7919,
+   "0-60 m": 0.5835,
+   "60-150 m": 0.768,
+   "over 150 m": 0.8485,
+   "sea-to-sky": 0.7496,
+   "east-columbias": 0.6964,
+   "elsewhere": 0.7907,
+   "complex_rated_lower": 0.23
+  }
+ },
+ "mean": {
+  "untuned": {
+   "all": 0.7972,
+   "0-60 m": 0.5894,
+   "60-150 m": 0.7729,
+   "over 150 m": 0.8545,
+   "sea-to-sky": 0.7477,
+   "east-columbias": 0.6988,
+   "elsewhere": 0.7976,
+   "complex_rated_lower": 0.1796
+  },
+  "tuned": {
+   "all": 0.7991,
+   "0-60 m": 0.5922,
+   "60-150 m": 0.7793,
+   "over 150 m": 0.8552,
+   "sea-to-sky": 0.7588,
+   "east-columbias": 0.7149,
+   "elsewhere": 0.798,
+   "complex_rated_lower": 0.2111
+  }
+ }
+}
