@@ -1,0 +1,178 @@
+{
+ "areas": 167,
+ "descriptor_quantiles_10_50_90": {
+  "id": [
+   365.6,
+   434.0,
+   517.2
+  ],
+  "zones": [
+   6.6,
+   20.0,
+   61.8
+  ],
+  "vertex_spacing_m": [
+   0.924,
+   35.089,
+   87.387
+  ],
+  "axis_aligned_share": [
+   0.021,
+   0.032,
+   0.05
+  ],
+  "avalanche_paths": [
+   0.0,
+   1.0,
+   27.4
+  ],
+  "decision_points": [
+   0.0,
+   1.0,
+   3.0
+  ],
+  "access_routes": [
+   0.0,
+   2.0,
+   13.8
+  ],
+  "pois": [
+   0.0,
+   4.0,
+   12.4
+  ]
+ },
+ "spearman_vs_interior_bias": {
+  "id": {
+   "rho": 0.071,
+   "p": 0.36
+  },
+  "zones": {
+   "rho": 0.048,
+   "p": 0.54
+  },
+  "vertex_spacing_m": {
+   "rho": -0.048,
+   "p": 0.54
+  },
+  "axis_aligned_share": {
+   "rho": -0.052,
+   "p": 0.51
+  },
+  "avalanche_paths": {
+   "rho": -0.063,
+   "p": 0.42
+  },
+  "decision_points": {
+   "rho": -0.061,
+   "p": 0.43
+  },
+  "access_routes": {
+   "rho": -0.136,
+   "p": 0.079
+  },
+  "pois": {
+   "rho": 0.001,
+   "p": 0.98
+  }
+ },
+ "spearman_vs_interior_abs_bias": {
+  "id": {
+   "rho": 0.105,
+   "p": 0.18
+  },
+  "zones": {
+   "rho": -0.098,
+   "p": 0.21
+  },
+  "vertex_spacing_m": {
+   "rho": -0.146,
+   "p": 0.059
+  },
+  "axis_aligned_share": {
+   "rho": 0.03,
+   "p": 0.7
+  },
+  "avalanche_paths": {
+   "rho": 0.061,
+   "p": 0.44
+  },
+  "decision_points": {
+   "rho": 0.03,
+   "p": 0.7
+  },
+  "access_routes": {
+   "rho": -0.328,
+   "p": 1.6e-05
+  },
+  "pois": {
+   "rho": -0.156,
+   "p": 0.044
+  }
+ },
+ "spearman_vs_interior_accuracy": {
+  "id": {
+   "rho": -0.035,
+   "p": 0.65
+  },
+  "zones": {
+   "rho": 0.068,
+   "p": 0.38
+  },
+  "vertex_spacing_m": {
+   "rho": 0.102,
+   "p": 0.19
+  },
+  "axis_aligned_share": {
+   "rho": -0.023,
+   "p": 0.77
+  },
+  "avalanche_paths": {
+   "rho": -0.134,
+   "p": 0.085
+  },
+  "decision_points": {
+   "rho": -0.091,
+   "p": 0.24
+  },
+  "access_routes": {
+   "rho": 0.329,
+   "p": 1.4e-05
+  },
+  "pois": {
+   "rho": 0.057,
+   "p": 0.46
+  }
+ },
+ "groups": {
+  "has_avalanche_paths": {
+   "areas_true": 84,
+   "bias_true": -0.002,
+   "bias_false": 0.04,
+   "interior_acc_true": 0.84,
+   "interior_acc_false": 0.869
+  },
+  "has_decision_points": {
+   "areas_true": 87,
+   "bias_true": -0.004,
+   "bias_false": 0.044,
+   "interior_acc_true": 0.84,
+   "interior_acc_false": 0.869
+  },
+  "raster_like_outlines (axis-aligned share > 0.5)": {
+   "areas_true": 0,
+   "bias_true": NaN,
+   "bias_false": 0.019,
+   "interior_acc_true": NaN,
+   "interior_acc_false": 0.854
+  },
+  "id_first_half": {
+   "areas_true": 84,
+   "bias_true": 0.013,
+   "bias_false": 0.025,
+   "interior_acc_true": 0.857,
+   "interior_acc_false": 0.851
+  }
+ },
+ "loo_r2_bias_from_descriptors": -0.076
+}

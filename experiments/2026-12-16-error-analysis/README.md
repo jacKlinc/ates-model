@@ -155,3 +155,61 @@ share, plain model error, is the most that tuning or capacity can fix.
 **Not on the list:** channels, terrain traps from flow, physical runout and
 better canopy data. Each was already tested at 0.001 or less (#10, #11,
 #13).
+
+## Follow-up: mapping provenance (2026-12-17)
+
+**Question:** finding 5 puts the upper bound for knowing each area's
+labelling style at +0.024. Does anything recorded about how an area was
+mapped explain that style?
+
+**Answer: no.** Nothing in the KMZs explains it, and borrowing nearby areas'
+style makes predictions worse. The style belongs to each map.
+
+**1. The KMZs hold no provenance.**
+
+- There are no dates, authors, projects or ATES version.
+- The zone descriptions are the same ATES v1 text on nearly every area
+  (for example, "No glacier travel" for simple terrain). The trip planner
+  adds that text, not the mapper.
+
+**2. How the zones were drawn doesn't predict the bias**
+([provenance.py](provenance.py), [provenance.json](provenance.json)).
+
+- **Descriptors tried:** the area id (likely creation order), number of
+  zones, vertex spacing, the share of axis-aligned edges, and the counts of
+  avalanche paths, decision points, access routes and points of interest.
+- **No raster-converted outlines:** none of the areas has
+  raster-converted outlines (median axis-aligned share 3%).
+- **No descriptor predicts the signed bias:** the strongest |ρ| is 0.14.
+- **Together they do worse than the mean:** a leave-one-area-out linear fit
+  on all of them predicts the bias worse than the mean does (R² −0.08).
+- **Access routes track accuracy instead:** areas with more of them are
+  more accurate (ρ 0.33). That probably means well-travelled, carefully
+  mapped areas, not a difference in standard.
+
+**3. Neighbouring areas lean slightly the same way.**
+
+- An area's bias correlates with the mean bias of its 5 nearest areas
+  (about 32 km away): ρ = 0.29, against 0.17 for the 95th percentile of
+  shuffled areas.
+- That fits regional mapping teams, but it explains only about 8% of the
+  variance.
+
+**4. Borrowing neighbours' style hurts**
+([neighbour_weights.py](neighbour_weights.py),
+[neighbour_weights.json](neighbour_weights.json)). Class weights were fitted
+on each area's nearest other areas, then applied to it. This is what a new
+map could get from existing maps nearby.
+
+| Weights | Macro F1 | Interior F1 |
+|---|---|---|
+| Per fold (baseline) | 0.7954 | 0.851 |
+| From 3 nearest areas | 0.7918 | 0.847 |
+| From 5 nearest areas | 0.7930 | 0.848 |
+| From 10 nearest areas | 0.7942 | 0.848 |
+| Each area's own labels (oracle) | 0.8189 | 0.883 |
+
+**So the +0.024 can't be reached.** It's specific to each map, so a model
+can learn it only from that map's own labels. This also removes item 2
+from the list of features to build. Item 1, the Table 6 slope features, was
+tested separately: +0.0003 ([experiments/2026-12-16-ates-slope](../2026-12-16-ates-slope/README.md)).
