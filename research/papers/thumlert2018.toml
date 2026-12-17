@@ -1,0 +1,22 @@
+key = "thumlert2018"
+title = "Describing the severity of avalanche terrain numerically using the observed terrain selection practices of professional guides"
+authors = ["Thumlert, Scott", "Haegeli, Pascal"]
+year = 2017
+venue = "Natural Hazards"
+doi = "10.1007/s11069-017-3113-y"
+url = "https://doi.org/10.1007/s11069-017-3113-y"
+verified = true  # metadata from Crossref by DOI
+tags = ["ates", "terrain-use", "validation", "canada"]
+summary = "Numeric avalanche terrain severity from where professional guides actually ski, from GPS tracks: an independent, continuous alternative to drawn ATES classes."
+findings = [
+  "Lead guides at a heli-ski operation carried GPS units through two winters; terrain selection was modelled against terrain rasters.",
+  "The fitted regression combined terrain layers into a continuous severity score, which compared well with existing ATES zoning.",
+]
+findings_source = "search result summary (no open full text)"
+used_in = []
+abstract = ""
+
+[[links]]
+to = "statham2025"
+rel = "compares"
+note = "validated against ATES zones"

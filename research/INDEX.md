@@ -6,6 +6,7 @@ Read this first; open a paper's file only for its findings or abstract.
 | Key | Year | Paper | Tags | Why it matters here | Full text |
 |---|---|---|---|---|---|
 | `brandt2026` | 2026 | Brandt et al. (2026): CHMv2: Improvements in Global Canopy Height Mapping using DINOv3 | canopy-height, forest, remote-sensing, machine-learning | Meta's CHMv2, a newer 1 m global canopy height map that keeps canopy edges and gaps: the strongest candidate for ADR 0002. | yes |
+| `markov2025` | 2025 | Markov et al. (2025): Machine learning for automated avalanche terrain exposure scale (ATES) classification | ates, autoates, machine-learning, validation, forest, bulgaria | Random Forests replace AutoATES's rule-based classifier, trained on expert-labelled polygons: the closest published work to this model, and it also reaches about 80%. | yes |
 | `statham2025` | 2025 | Statham and Campbell (2025): The Avalanche Terrain Exposure Scale (ATES) v.2 | ates | The reference definition of ATES v.2, the classes this model predicts. | yes |
 | `linnenbrink2024` | 2024 | Linnenbrink et al. (2024): kNNDM CV: k -fold nearest-neighbour distance matching cross-validation for map accuracy estimation | spatial-cv, machine-learning | kNNDM, the fold assignment behind this model's headline score. | yes |
 | `sykes2024` | 2024 | Sykes et al. (2024): Automated Avalanche Terrain Exposure Scale (ATES) mapping – local validation and optimization in western Canada | ates, autoates, validation, expert-agreement, dem, canada | The expert maps for Bow Summit and Connaught Creek used as this model's test set; AutoATES localized against them. | yes |
@@ -17,28 +18,34 @@ Read this first; open a paper's file only for its findings or abstract.
 | `sykes2022` | 2022 | Sykes et al. (2022): Automated snow avalanche release area delineation in data-sparse, remote, and forested regions | release-area, forest, dem, remote-sensing, validation, canada | PRA in forested, data-sparse terrain (Columbia Mountains), the forest handling AutoATES v2 adopted. | yes |
 | `meyer2021` | 2021 | Meyer and Pebesma (2021): Predicting into unknown space? Estimating the area of applicability of spatial prediction models | applicability, spatial-cv, machine-learning | Area of applicability: where a spatial model's cross-validated score holds, which matters for mapping the Rockies from Columbia labels. | local only (licence) |
 | `larsen2020` | 2020 | Larsen et al. (2020): Developing nationwide avalanche terrain maps for Norway | ates, autoates, release-area, runout, forest, validation, norway | AutoATES v1.0: the first nationwide automated ATES map, and the first to report forest as the weak point. | abstract only |
+| `zhang2020` | 2020 | Zhang et al. (2020): Disentangling Human Error from the Ground Truth in Segmentation of Medical Images | machine-learning, label-noise, expert-agreement | Segmentation version of annotator-confusion learning: one network predicts the true map, another each annotator's pixel-wise confusion. Treating each ATES map as an annotator fits this model. | local only (licence) |
 | `eckerstorfer2019` | 2019 | Eckerstorfer et al. (2019): Near-Real Time Automatic Snow Avalanche Activity Monitoring System Using Sentinel-1 SAR Data in Norway | avalanche-detection, remote-sensing, validation, norway | Sentinel-1 avalanche debris detection, the basis for independent labels in ADR 0001 point 4. | yes |
+| `tanno2019` | 2019 | Tanno et al. (2019): Learning From Noisy Labels By Regularized Estimation Of Annotator Confusion | machine-learning, label-noise | Learns each annotator's confusion matrix jointly with the classifier, recovering the true label from disagreeing annotators. | local only (licence) |
 | `buhler2018` | 2018 | Bühler et al. (2018): Automated snow avalanche release area delineation – validation of existing algorithms and proposition of a new object-based approach for large-scale hazard indication mapping | release-area, validation, dem, switzerland | Validates published PRA algorithms against years of ski-patrol avalanche records; argues PRA needs high-resolution DEMs. | yes |
+| `thumlert2018` | 2017 | Thumlert and Haegeli (2017): Describing the severity of avalanche terrain numerically using the observed terrain selection practices of professional guides | ates, terrain-use, validation, canada | Numeric avalanche terrain severity from where professional guides actually ski, from GPS tracks: an independent, continuous alternative to drawn ATES classes. | abstract only |
 | `veitinger2016` | 2016 | Veitinger et al. (2016): Potential slab avalanche release area identification from estimated winter terrain: a multi-scale, fuzzy logic approach | release-area, dem, switzerland | The PRA model with multi-scale roughness and wind shelter that AutoATES builds on. | yes |
 
 ## By tag
 
-- **ates** (the Avalanche Terrain Exposure Scale itself): `larsen2020`, `statham2025`, `sykes2024`
-- **autoates** (automated ATES mapping (AutoATES and its parts)): `larsen2020`, `sykes2024`, `toft2024`
+- **ates** (the Avalanche Terrain Exposure Scale itself): `larsen2020`, `markov2025`, `statham2025`, `sykes2024`, `thumlert2018`
+- **autoates** (automated ATES mapping (AutoATES and its parts)): `larsen2020`, `markov2025`, `sykes2024`, `toft2024`
 - **release-area** (potential release area (PRA) models): `buhler2018`, `larsen2020`, `sykes2022`, `toft2024`, `veitinger2016`
 - **runout** (runout and path routing (Flow-Py, alpha angle)): `damboise2022`, `larsen2020`, `toft2024`
-- **forest** (forest and canopy as an avalanche factor): `brandt2026`, `lang2023`, `larsen2020`, `sykes2022`, `toft2024`, `tolan2024`
+- **forest** (forest and canopy as an avalanche factor): `brandt2026`, `lang2023`, `larsen2020`, `markov2025`, `sykes2022`, `toft2024`, `tolan2024`
 - **canopy-height** (canopy height maps and products): `brandt2026`, `lang2023`, `tolan2024`
 - **dem** (elevation models and the effect of their resolution or type): `buhler2018`, `sykes2022`, `sykes2024`, `veitinger2016`
-- **validation** (scoring a map against expert or observed reference data): `buhler2018`, `eckerstorfer2019`, `larsen2020`, `sykes2022`, `sykes2024`, `toft2024`
-- **expert-agreement** (how well experts or annotators agree with each other): `hafner2022`, `sykes2024`
+- **validation** (scoring a map against expert or observed reference data): `buhler2018`, `eckerstorfer2019`, `larsen2020`, `markov2025`, `sykes2022`, `sykes2024`, `thumlert2018`, `toft2024`
+- **expert-agreement** (how well experts or annotators agree with each other): `hafner2022`, `sykes2024`, `zhang2020`
 - **spatial-cv** (cross-validation and accuracy estimates for spatial models): `linnenbrink2024`, `meyer2021`
 - **applicability** (where a spatial model can be trusted (area of applicability)): `meyer2021`
 - **remote-sensing** (satellite or aerial imagery as input): `brandt2026`, `eckerstorfer2019`, `hafner2022`, `lang2023`, `sykes2022`, `tolan2024`
 - **avalanche-detection** (mapping avalanches that happened, from imagery): `eckerstorfer2019`, `hafner2022`
-- **machine-learning** (learned models): `brandt2026`, `hafner2022`, `lang2023`, `linnenbrink2024`, `meyer2021`, `tolan2024`
-- **canada** (study area in Canada): `sykes2022`, `sykes2024`, `toft2024`
+- **machine-learning** (learned models): `brandt2026`, `hafner2022`, `lang2023`, `linnenbrink2024`, `markov2025`, `meyer2021`, `tanno2019`, `tolan2024`, `zhang2020`
+- **canada** (study area in Canada): `sykes2022`, `sykes2024`, `thumlert2018`, `toft2024`
 - **norway** (study area in Norway): `eckerstorfer2019`, `larsen2020`
+- **label-noise** (learning from noisy or disagreeing labels): `tanno2019`, `zhang2020`
+- **terrain-use** (where people actually travel, from GPS tracks): `thumlert2018`
+- **bulgaria** (study area in Bulgaria): `markov2025`
 - **switzerland** (study area in Switzerland): `buhler2018`, `hafner2022`, `veitinger2016`
 
 ## Links
@@ -49,11 +56,15 @@ Read this first; open a paper's file only for its findings or abstract.
 - `hafner2022` compares `eckerstorfer2019`: optical rather than radar detection
 - `larsen2020` uses-method `veitinger2016`: PRA
 - `linnenbrink2024` extends `meyer2021`: same group's work on spatial prediction reliability
+- `markov2025` extends `toft2024`: replaces the AutoATES classifier step
+- `markov2025` compares `sykes2024`: accuracy comparable
 - `sykes2022` extends `veitinger2016`: adds forest to the PRA
 - `sykes2024` validates `toft2024`
 - `sykes2024` uses-method `statham2025`: ATES technical specifications
+- `thumlert2018` compares `statham2025`: validated against ATES zones
 - `toft2024` extends `larsen2020`: AutoATES v1.0
 - `toft2024` uses-method `damboise2022`: Flow-Py runout
 - `toft2024` uses-method `veitinger2016`: PRA with roughness and wind shelter
 - `toft2024` uses-method `sykes2022`: PRA in forested terrain
 - `tolan2024` compares `lang2023`: both are global canopy height maps from imagery
+- `zhang2020` extends `tanno2019`: segmentation version
