@@ -1,0 +1,36 @@
+{
+ "variant": "interior",
+ "floor": 0.1,
+ "ramp_m": 150.0,
+ "min_m": 60.0,
+ "untuned": {
+  "all": 0.7912,
+  "0-60 m": 0.5684,
+  "60-150 m": 0.7553,
+  "over 150 m": 0.8562,
+  "sea-to-sky": 0.7423,
+  "east-columbias": 0.6975,
+  "elsewhere": 0.7902,
+  "recall": {
+   "simple": 0.8547,
+   "challenging": 0.7342,
+   "complex": 0.7957
+  },
+  "complex_rated_lower": 0.2043
+ },
+ "tuned": {
+  "all": 0.7923,
+  "0-60 m": 0.5719,
+  "60-150 m": 0.7633,
+  "over 150 m": 0.8571,
+  "sea-to-sky": 0.7552,
+  "east-columbias": 0.7206,
+  "elsewhere": 0.7899,
+  "recall": {
+   "simple": 0.8762,
+   "challenging": 0.7248,
+   "complex": 0.7724
+  },
+  "complex_rated_lower": 0.2276
+ }
+}

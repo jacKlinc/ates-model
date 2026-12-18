@@ -1,0 +1,33 @@
+key = "markov2025"
+title = "Machine learning for automated avalanche terrain exposure scale (ATES) classification"
+authors = ["Markov, Kalin", "Huber, Andreas", "Panayotov, Momchil", "Hesselbach, Christoph", "Spannring, Paula", "Fischer, Jan-Thomas", "Teich, Michaela"]
+year = 2025
+venue = "Natural Hazards and Earth System Sciences"
+doi = "10.5194/nhess-25-4375-2025"
+url = "https://doi.org/10.5194/nhess-25-4375-2025"
+verified = true  # metadata from Crossref by DOI
+tags = ["ates", "autoates", "machine-learning", "validation", "forest", "bulgaria"]
+summary = "Random Forests replace AutoATES's rule-based classifier, trained on expert-labelled polygons: the closest published work to this model, and it also reaches about 80%."
+findings = [
+  "Random Forests on AutoATES model-chain outputs (slope, travel angle, Flow-Py flux, PRA, canopy) reached 79.3-82.3% accuracy on a 50/50 random pixel split in the Pirin Mountains (10 m).",
+  "Training labels were isolated polygons drawn only where the expert was confident, not a continuous map: drawing class boundaries was judged too hard and a source of generalisation error.",
+  "Challenging is the weakest class in every model (recall 63-71%); simple is the strongest (about 90%). Confidence is lowest in transition zones and forest.",
+  "Canopy cover ranked last in feature importance: its information is already carried by PRA and runout outputs.",
+  "Limitations named: per-pixel classification without spatial context (CNNs suggested), random-pixel test split inside the training region, and the mapping-scale gap between human and machine maps.",
+]
+findings_source = "fulltext"
+used_in = ["docs/adr/0003-stop-chasing-macro-f1.md"]
+abstract = "Avalanche risk management is essential for backcountry safety. The Avalanche Terrain Exposure Scale (ATES) classifies mountain terrain based on its potential exposure to avalanche hazards and supports mountain visitors in their terrain assessment. Initially, ATES maps were generated manually, a costly and time-consuming process. Automated ATES model chains (AutoATES) have been developed to address these limitations, but existing approaches require careful parametrisation when applied to novel areas. This study applies machine learning methods, specifically Random Forests, for automated ATES classification by replacing expert-driven AutoATES classification trees with a data-driven approach. Using a labelled training dataset from the Pirin Mountains, Bulgaria, we trained and evaluated three Random Forest models to assess their potential in classifying avalanche terrain. We analysed the influence of various input features, including slope, potential release areas, and percent canopy cover, on classification performance. Our results indicate that Random Forests offer a robust and scalable method for ATES mapping and that incorporating additional input features can improve classification performance. The accuracies for our Random Forest models on a held-out test set were 79.31 %, 82.32 %, and 80.42 %, demonstrating their potential for automated avalanche terrain classification and supporting safer backcountry decision-making."
+fulltext = "fulltext/markov2025.md"
+fulltext_license = "https://creativecommons.org/licenses/by/4.0/"
+fulltext_source = "publisher"
+
+[[links]]
+to = "toft2024"
+rel = "extends"
+note = "replaces the AutoATES classifier step"
+
+[[links]]
+to = "sykes2024"
+rel = "compares"
+note = "accuracy comparable"
