@@ -29,13 +29,15 @@ FLOOR, RAMP_M, MIN_M = 0.1, 150.0, 60.0
 
 
 class WeightedGBM(GBM):
+    seed = 0  # row sample and LightGBM seed; train_final.py sets it for reseeded runs
+
     def fit(self, X, y, w):
         import lightgbm as lgb
         M = self._matrix(X)
         if len(y) > self.max_rows:
-            idx = np.random.default_rng(0).choice(len(y), self.max_rows, replace=False)
+            idx = np.random.default_rng(self.seed).choice(len(y), self.max_rows, replace=False)
             M, y, w = M[idx], y[idx], w[idx]
-        self.models = [lgb.LGBMClassifier(**self.params, random_state=0).fit(M, y, sample_weight=w)]
+        self.models = [lgb.LGBMClassifier(**self.params, random_state=self.seed).fit(M, y, sample_weight=w)]
         self.model = self.models[0]
         return self
 
